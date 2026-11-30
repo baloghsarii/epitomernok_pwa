@@ -23,94 +23,96 @@ const COUPON_POOL = [
   { title: "Éjszakai autózás kedvenc zenékkel", desc: "Csak mi ketten, zene és beszélgetés késő estig." }
 ];
 
-// A fotó és a 8. félév alapján rögzített tárgygráf (125 teljesített, 20 folyamatban)
+// A BME ÉMK tárgygráf képernyőképei alapján 100%-osan pontosított tárgylista
+// prereqs: erős előfeltétel (completed kell)
+// parallelPrereqs: azonos félévben felvehető előfeltétel (inprogress vagy completed elég)
 const INITIAL_SUBJECTS = [
-  // 1. félév
-  { id: "geo1", sem: 1, name: "Geodézia I.", credits: 4, status: "completed", prereqs: [] },
-  { id: "kem", sem: 1, name: "Építőmérnöki kémia", credits: 3, status: "completed", prereqs: [] },
-  { id: "abr", sem: 1, name: "Építőmérnöki ábrázolás", credits: 3, status: "completed", prereqs: [] },
-  { id: "cad", sem: 1, name: "Építőmérnöki CAD", credits: 3, status: "completed", prereqs: [] },
-  { id: "geol", sem: 1, name: "Geológia", credits: 3, status: "completed", prereqs: [] },
-  { id: "stat", sem: 1, name: "A statika és dinamika alapjai", credits: 5, status: "completed", prereqs: [] },
-  { id: "mat1", sem: 1, name: "Matematika A1a", credits: 6, status: "completed", prereqs: [] },
-  { id: "fiz", sem: 1, name: "Építőmérnöki fizika", credits: 3, status: "completed", prereqs: [] },
+  // 1. félév (30 kr - mind teljesítve)
+  { id: "geo1", sem: 1, name: "Geodézia I.", credits: 4, status: "completed", prereqs: [], parallelPrereqs: [] },
+  { id: "kem", sem: 1, name: "Építőmérnöki kémia", credits: 3, status: "completed", prereqs: [], parallelPrereqs: [] },
+  { id: "abr", sem: 1, name: "Építőmérnöki ábrázolás", credits: 3, status: "completed", prereqs: [], parallelPrereqs: [] },
+  { id: "cad", sem: 1, name: "Építőmérnöki CAD", credits: 3, status: "completed", prereqs: [], parallelPrereqs: [] },
+  { id: "geol", sem: 1, name: "Geológia", credits: 3, status: "completed", prereqs: [], parallelPrereqs: [] },
+  { id: "stat", sem: 1, name: "A statika és dinamika alapjai", credits: 5, status: "completed", prereqs: [], parallelPrereqs: [] },
+  { id: "mat1", sem: 1, name: "Matematika A1a", credits: 6, status: "completed", prereqs: [], parallelPrereqs: [] },
+  { id: "fiz", sem: 1, name: "Építőmérnöki fizika", credits: 3, status: "completed", prereqs: [], parallelPrereqs: [] },
 
-  // 2. félév
-  { id: "geo2", sem: 2, name: "Geodézia II.", credits: 4, status: "completed", prereqs: ["geo1"] },
-  { id: "epany1", sem: 2, name: "Építőanyagok I.", credits: 4, status: "completed", prereqs: ["kem"] },
-  { id: "inf", sem: 2, name: "Építőmérnöki informatika", credits: 3, status: "completed", prereqs: [] },
-  { id: "magas0", sem: 2, name: "Magasépítéstan alapjai", credits: 3, status: "completed", prereqs: ["abr"] },
-  { id: "szil", sem: 2, name: "Elemi szilárdságtan", credits: 5, status: "completed", prereqs: ["stat"] },
-  { id: "hidr1", sem: 2, name: "Hidraulika I.", credits: 4, status: "completed", prereqs: ["fiz"] },
-  { id: "mat2", sem: 2, name: "Matematika A2a", credits: 6, status: "completed", prereqs: ["mat1"] },
-  { id: "tesi1", sem: 2, name: "Testnevelés BSc 1/A", credits: 0, status: "completed", prereqs: [] },
+  // 2. félév (29 kr - mind teljesítve)
+  { id: "geo2", sem: 2, name: "Geodézia II.", credits: 4, status: "completed", prereqs: ["geo1"], parallelPrereqs: [] },
+  { id: "epany1", sem: 2, name: "Építőanyagok I.", credits: 4, status: "completed", prereqs: ["kem"], parallelPrereqs: [] },
+  { id: "inf", sem: 2, name: "Építőmérnöki informatika", credits: 3, status: "completed", prereqs: [], parallelPrereqs: [] },
+  { id: "magas0", sem: 2, name: "Magasépítéstan alapjai", credits: 3, status: "completed", prereqs: ["abr"], parallelPrereqs: [] },
+  { id: "szil", sem: 2, name: "Elemi szilárdságtan", credits: 5, status: "completed", prereqs: ["stat"], parallelPrereqs: [] },
+  { id: "hidr1", sem: 2, name: "Hidraulika I.", credits: 4, status: "completed", prereqs: ["fiz"], parallelPrereqs: [] },
+  { id: "mat2", sem: 2, name: "Matematika A2a", credits: 6, status: "completed", prereqs: ["mat1"], parallelPrereqs: [] },
+  { id: "tesi1", sem: 2, name: "Testnevelés BSc 1/A", credits: 0, status: "completed", prereqs: [], parallelPrereqs: [] },
 
-  // 3. félév
-  { id: "geom", sem: 3, name: "Geodézia mérőgyakorlat", credits: 2, status: "completed", prereqs: ["geo2"] },
-  { id: "talaj", sem: 3, name: "Talajmechanika", credits: 4, status: "inprogress", prereqs: ["geol"] },
-  { id: "terinf", sem: 3, name: "Térinformatika", credits: 3, status: "completed", prereqs: ["geo2"] },
-  { id: "tartmer", sem: 3, name: "Tartószerkezetek méretezésének alapjai", credits: 3, status: "completed", prereqs: ["szil"] },
-  { id: "vasut", sem: 3, name: "Vasúti pályák", credits: 3, status: "completed", prereqs: ["geo2"] },
-  { id: "korny", sem: 3, name: "Környezetmérnöki alapok", credits: 2, status: "completed", prereqs: [] },
-  { id: "kozm1", sem: 3, name: "Közművek I.", credits: 3, status: "completed", prereqs: ["hidr1"] },
-  { id: "hidrol1", sem: 3, name: "Hidrológia I.", credits: 3, status: "completed", prereqs: ["hidr1"] },
-  { id: "mat3", sem: 3, name: "Matematika A3 építőmérnököknek", credits: 4, status: "completed", prereqs: ["mat2"] },
-  { id: "tesi2", sem: 3, name: "Testnevelés BSc 2/A", credits: 0, status: "completed", prereqs: [] },
-  { id: "tstat1", sem: 3, name: "Tartók statikája I.", credits: 4, status: "inprogress", prereqs: ["szil"] },
+  // 3. félév (23 kr teljesítve + 8 kr folyamatban)
+  { id: "geom", sem: 3, name: "Geodézia mérőgyakorlat", credits: 2, status: "completed", prereqs: ["geo2"], parallelPrereqs: [] },
+  { id: "talaj", sem: 3, name: "Talajmechanika", credits: 4, status: "inprogress", prereqs: ["geol"], parallelPrereqs: [] },
+  { id: "terinf", sem: 3, name: "Térinformatika", credits: 3, status: "completed", prereqs: ["geo2"], parallelPrereqs: [] },
+  { id: "tartmer", sem: 3, name: "Tartószerkezetek méretezésének alapjai", credits: 3, status: "completed", prereqs: ["szil"], parallelPrereqs: [] },
+  { id: "vasut", sem: 3, name: "Vasúti pályák", credits: 3, status: "completed", prereqs: ["geo2"], parallelPrereqs: [] },
+  { id: "korny", sem: 3, name: "Környezetmérnöki alapok", credits: 2, status: "completed", prereqs: [], parallelPrereqs: [] },
+  { id: "kozm1", sem: 3, name: "Közművek I.", credits: 3, status: "completed", prereqs: ["hidr1"], parallelPrereqs: [] },
+  { id: "hidrol1", sem: 3, name: "Hidrológia I.", credits: 3, status: "completed", prereqs: ["hidr1"], parallelPrereqs: [] },
+  { id: "mat3", sem: 3, name: "Matematika A3 építőmérnököknek", credits: 4, status: "completed", prereqs: ["mat2"], parallelPrereqs: [] },
+  { id: "tesi2", sem: 3, name: "Testnevelés BSc 2/A", credits: 0, status: "completed", prereqs: [], parallelPrereqs: [] },
+  { id: "tstat1", sem: 3, name: "Tartók statikája I.", credits: 4, status: "inprogress", prereqs: ["szil"], parallelPrereqs: [] },
 
-  // 4. félév
-  { id: "foldm", sem: 4, name: "Földművek", credits: 3, status: "remaining", prereqs: ["talaj"] },
-  { id: "acel", sem: 4, name: "Acélszerkezetek", credits: 3, status: "inprogress", prereqs: ["tartmer"] },
-  { id: "vasb", sem: 4, name: "Vasbetonszerkezetek", credits: 4, status: "inprogress", prereqs: ["tartmer"] },
-  { id: "utak", sem: 4, name: "Utak", credits: 3, status: "completed", prereqs: ["geo2"] },
-  { id: "vizep", sem: 4, name: "Vízépítés és vízgazdálkodás", credits: 3, status: "completed", prereqs: ["hidrol1"] },
-  { id: "komm", sem: 4, name: "Építőmérnöki kommunikációs készs.-Bz", credits: 2, status: "completed", prereqs: [] },
-  { id: "uzljog", sem: 4, name: "Üzleti jog", credits: 2, status: "completed", prereqs: [] },
-  { id: "magas1", sem: 4, name: "Magasépítéstan I.", credits: 4, status: "completed", prereqs: ["magas0"] },
-  { id: "faszerk", sem: 4, name: "Faszerkezetek", credits: 2, status: "inprogress", prereqs: ["tartmer"] },
-  { id: "altszil", sem: 4, name: "Általános szilárdságtan", credits: 4, status: "remaining", prereqs: ["tstat1"] },
+  // 4. félév (14 kr teljesítve + 9 kr folyamatban + 6 kr zárolt)
+  { id: "foldm", sem: 4, name: "Földművek", credits: 3, status: "remaining", prereqs: ["talaj"], parallelPrereqs: [] },
+  { id: "acel", sem: 4, name: "Acélszerkezetek", credits: 3, status: "inprogress", prereqs: ["tartmer"], parallelPrereqs: [] },
+  { id: "vasb", sem: 4, name: "Vasbetonszerkezetek", credits: 4, status: "inprogress", prereqs: ["tartmer"], parallelPrereqs: [] },
+  { id: "utak", sem: 4, name: "Utak", credits: 3, status: "completed", prereqs: ["geo2"], parallelPrereqs: [] },
+  { id: "vizep", sem: 4, name: "Vízépítés és vízgazdálkodás", credits: 3, status: "completed", prereqs: ["hidrol1"], parallelPrereqs: [] },
+  { id: "komm", sem: 4, name: "Építőmérnöki kommunikációs készs.-Bz", credits: 2, status: "completed", prereqs: [], parallelPrereqs: [] },
+  { id: "uzljog", sem: 4, name: "Üzleti jog", credits: 2, status: "completed", prereqs: [], parallelPrereqs: [] },
+  { id: "magas1", sem: 4, name: "Magasépítéstan I.", credits: 4, status: "completed", prereqs: ["magas0"], parallelPrereqs: [] },
+  { id: "faszerk", sem: 4, name: "Faszerkezetek", credits: 2, status: "inprogress", prereqs: ["tartmer"], parallelPrereqs: [] },
+  { id: "altszil", sem: 4, name: "Általános szilárdságtan", credits: 3, status: "remaining", prereqs: ["tstat1"], parallelPrereqs: [] },
 
-  // 5. félév
-  { id: "alapoz", sem: 5, name: "Alapozás", credits: 4, status: "remaining", prereqs: ["talaj", "vasb"] },
-  { id: "menedzs", sem: 5, name: "Menedzsment és vállalkozásgazdaságtan", credits: 4, status: "completed", prereqs: [] },
-  { id: "epany2", sem: 5, name: "Építőanyagok II.", credits: 3, status: "inprogress", prereqs: ["epany1"] },
-  { id: "magas2", sem: 5, name: "Magasépítéstan II.", credits: 4, status: "completed", prereqs: ["magas1"] },
-  { id: "aceloszv", sem: 5, name: "Acél- és öszvérszerkezetek", credits: 4, status: "remaining", prereqs: ["acel"] },
-  { id: "vasbfal", sem: 5, name: "Vasbeton- és falszerkezetek", credits: 4, status: "remaining", prereqs: ["vasb"] },
-  { id: "hidak", sem: 5, name: "Hidak és infrastruktúra szerkezetek", credits: 4, status: "remaining", prereqs: ["acel", "vasb"] },
-  { id: "szerklab", sem: 5, name: "Szerkezet és anyagvizsgáló laborgyakorlat", credits: 2, status: "remaining", prereqs: ["epany2", "vasb"] },
-  { id: "tstat2", sem: 5, name: "Tartók statikája II.", credits: 4, status: "remaining", prereqs: ["tstat1"] },
+  // 5. félév (8 kr teljesítve + 3 kr folyamatban + 21 kr zárolt)
+  { id: "alapoz", sem: 5, name: "Alapozás", credits: 4, status: "remaining", prereqs: ["foldm"], parallelPrereqs: [] },
+  { id: "menedzs", sem: 5, name: "Menedzsment és vállalkozásgazdaságtan", credits: 4, status: "completed", prereqs: [], parallelPrereqs: [] },
+  { id: "epany2", sem: 5, name: "Építőanyagok II.", credits: 3, status: "inprogress", prereqs: ["epany1"], parallelPrereqs: [] },
+  { id: "magas2", sem: 5, name: "Magasépítéstan II.", credits: 4, status: "completed", prereqs: ["magas1"], parallelPrereqs: [] },
+  { id: "aceloszv", sem: 5, name: "Acél- és öszvérszerkezetek", credits: 4, status: "remaining", prereqs: ["acel", "vasb"], parallelPrereqs: [] },
+  { id: "vasbfal", sem: 5, name: "Vasbeton- és falszerkezetek", credits: 4, status: "remaining", prereqs: ["vasb", "magas1"], parallelPrereqs: [] },
+  { id: "hidak", sem: 5, name: "Hidak és infrastruktúra szerkezetek", credits: 3, status: "remaining", prereqs: ["acel", "vasb"], parallelPrereqs: [] },
+  { id: "szerklab", sem: 5, name: "Szerkezet és anyagvizsgáló laborgyakorlat", credits: 2, status: "remaining", prereqs: ["acel", "vasb"], parallelPrereqs: [] },
+  { id: "tstat2", sem: 5, name: "Tartók statikája II.", credits: 4, status: "remaining", prereqs: ["mat3", "altszil"], parallelPrereqs: [] },
 
-  // 6. félév
-  { id: "mikro", sem: 6, name: "Mikro- és makroökonómia", credits: 4, status: "completed", prereqs: [] },
-  { id: "epproj", sem: 6, name: "Építési projektek szervezése", credits: 4, status: "remaining", prereqs: ["menedzs", "epany2"] },
-  { id: "kozetm", sem: 6, name: "Kőzetmechanika", credits: 3, status: "completed", prereqs: ["geol"] },
-  { id: "foldal", sem: 6, name: "Földalatti műtárgyak, mélyalapozás", credits: 4, status: "remaining", prereqs: ["alapoz", "kozetm"] },
-  { id: "cad3d", sem: 6, name: "3D szerkezetkonstruálás", credits: 3, status: "remaining", prereqs: ["aceloszv", "vasbfal"] },
-  { id: "szerkterv", sem: 6, name: "Szerkezettervezés projektfeladat", credits: 5, status: "remaining", prereqs: ["aceloszv", "vasbfal"] },
-  { id: "eptech1", sem: 6, name: "Építéstechnológia I.", credits: 4, status: "completed", prereqs: ["magas1"] },
-  { id: "tobbdim", sem: 6, name: "Többdimenziós projektelemzés", credits: 3, status: "remaining", prereqs: ["epproj"] },
+  // 6. félév (11 kr teljesítve + 19 kr zárolt)
+  { id: "mikro", sem: 6, name: "Mikro- és makroökonómia", credits: 4, status: "completed", prereqs: [], parallelPrereqs: [] },
+  { id: "epproj", sem: 6, name: "Építési projektek szervezése", credits: 4, status: "remaining", prereqs: ["magas0", "talaj"], parallelPrereqs: [] },
+  { id: "kozetm", sem: 6, name: "Kőzetmechanika", credits: 3, status: "completed", prereqs: ["geol"], parallelPrereqs: [] },
+  { id: "foldal", sem: 6, name: "Földalatti műtárgyak, mélyalapozás", credits: 3, status: "remaining", prereqs: ["alapoz"], parallelPrereqs: [] },
+  { id: "cad3d", sem: 6, name: "3D szerkezetkonstruálás", credits: 3, status: "remaining", prereqs: ["acel", "vasb"], parallelPrereqs: [] },
+  { id: "szerkterv", sem: 6, name: "Szerkezettervezés projektfeladat", credits: 6, status: "remaining", prereqs: ["alapoz", "aceloszv", "vasbfal"], parallelPrereqs: [] },
+  { id: "eptech1", sem: 6, name: "Építéstechnológia I.", credits: 4, status: "completed", prereqs: ["magas1"], parallelPrereqs: [] },
+  { id: "tobbdim", sem: 6, name: "Többdimenziós projektelemzés", credits: 3, status: "remaining", prereqs: [], parallelPrereqs: ["magas2", "epproj"] },
 
-  // 7. félév
-  { id: "telep", sem: 7, name: "Település- és régiófejlesztés", credits: 3, status: "completed", prereqs: [] },
-  { id: "szab1", sem: 7, name: "Szabadon választható 1", credits: 2, status: "completed", prereqs: [] },
-  { id: "szab2", sem: 7, name: "Szabadon választható 2", credits: 2, status: "completed", prereqs: [] },
-  { id: "szab3", sem: 7, name: "Szabadon választható 3", credits: 2, status: "completed", prereqs: [] },
-  { id: "kozig", sem: 7, name: "Közigazgatástan, ingatlan nyilvántartás", credits: 3, status: "completed", prereqs: [] },
-  { id: "szerkgeo", sem: 7, name: "Szerkezetek geodéziája mérőgyak.", credits: 2, status: "remaining", prereqs: ["geom"] },
-  { id: "tartdin", sem: 7, name: "Tartók dinamikája", credits: 3, status: "remaining", prereqs: ["tstat2"] },
-  { id: "techgyak", sem: 7, name: "Technikusi gyakorlat", credits: 3, status: "remaining", prereqs: ["eptech1", "epany2"] },
-  { id: "eptech2", sem: 7, name: "Építéstechnológia II.", credits: 4, status: "remaining", prereqs: ["eptech1"] },
-  { id: "nagylet", sem: 7, name: "Mérnöki nagylétesítmények megvalósítása", credits: 4, status: "remaining", prereqs: ["eptech2", "alapoz"] },
-  { id: "szerkszerv", sem: 7, name: "Szerkezetek szerelésének szervezése", credits: 4, status: "remaining", prereqs: ["eptech2", "acel"] },
-  { id: "magastech", sem: 7, name: "Magasépítési technológia projektfeladat", credits: 5, status: "remaining", prereqs: ["eptech2", "magas2"] },
+  // 7. félév (10 kr teljesítve + 21 kr hátralévő)
+  { id: "telep", sem: 7, name: "Település- és régiófejlesztés", credits: 3, status: "completed", prereqs: [], parallelPrereqs: [] },
+  { id: "szab1", sem: 7, name: "Szabadon választható 1", credits: 2, status: "completed", prereqs: [], parallelPrereqs: [] },
+  { id: "szab2", sem: 7, name: "Szabadon választható 2", credits: 1, status: "completed", prereqs: [], parallelPrereqs: [] },
+  { id: "szab3", sem: 7, name: "Szabadon választható 3", credits: 1, status: "completed", prereqs: [], parallelPrereqs: [] },
+  { id: "kozig", sem: 7, name: "Közigazgatástan, ingatlan nyilvántartás", credits: 3, status: "completed", prereqs: [], parallelPrereqs: [] },
+  { id: "szerkgeo", sem: 7, name: "Szerkezetek geodéziája mérőgyak.", credits: 2, status: "remaining", prereqs: ["geom"], parallelPrereqs: [] },
+  { id: "tartdin", sem: 7, name: "Tartók dinamikája", credits: 3, status: "remaining", prereqs: ["mat2", "tstat1"], parallelPrereqs: [] },
+  { id: "techgyak", sem: 7, name: "Technikusi gyakorlat", credits: 0, status: "remaining", prereqs: ["aceloszv", "vasbfal"], parallelPrereqs: [] },
+  { id: "eptech2", sem: 7, name: "Építéstechnológia II.", credits: 4, status: "remaining", prereqs: ["eptech1"], parallelPrereqs: [] },
+  { id: "nagylet", sem: 7, name: "Mérnöki nagylétesítmények megvalósítása", credits: 3, status: "remaining", prereqs: ["epproj"], parallelPrereqs: [] },
+  { id: "szerkszerv", sem: 7, name: "Szerkezetek szerelésének szervezése", credits: 3, status: "remaining", prereqs: ["epproj"], parallelPrereqs: [] },
+  { id: "magastech", sem: 7, name: "Magasépítési technológia projektfeladat", credits: 6, status: "remaining", prereqs: ["szerkterv", "eptech1", "tobbdim"], parallelPrereqs: [] },
 
-  // 8. félév
-  { id: "szab4", sem: 8, name: "Szabadon választható 4", credits: 2, status: "remaining", prereqs: [] },
-  { id: "szab5", sem: 8, name: "Szabadon választható 5", credits: 2, status: "remaining", prereqs: [] },
-  { id: "szab6", sem: 8, name: "Szabadon választható 6", credits: 2, status: "remaining", prereqs: [] },
-  { id: "szakd1", sem: 8, name: "Szakdolgozat előkészítő", credits: 5, status: "remaining", prereqs: ["eptech1"] },
-  { id: "szakd2", sem: 8, name: "Szakdolgozat", credits: 10, status: "remaining", prereqs: ["szakd1"] }
+  // 8. félév (21 kr hátralévő)
+  { id: "szab4", sem: 8, name: "Szabadon választható 4", credits: 2, status: "remaining", prereqs: [], parallelPrereqs: [] },
+  { id: "szab5", sem: 8, name: "Szabadon választható 5", credits: 2, status: "remaining", prereqs: [], parallelPrereqs: [] },
+  { id: "szab6", sem: 8, name: "Szabadon választható 6", credits: 2, status: "remaining", prereqs: [], parallelPrereqs: [] },
+  { id: "szakd1", sem: 8, name: "Szakdolgozat előkészítő", credits: 5, status: "remaining", prereqs: ["magastech"], parallelPrereqs: [] },
+  { id: "szakd2", sem: 8, name: "Szakdolgozat", credits: 10, status: "remaining", prereqs: [], parallelPrereqs: ["szakd1"] }
 ];
 
 // A feltöltött órarend képről kiolvasott órák
@@ -124,7 +126,7 @@ const INITIAL_TIMETABLE = [
   { id: "c7", day: "Péntek", start: "12:15", end: "14:00", name: "Acélszerkezetek", room: "K-M-79" }
 ];
 
-const STORAGE_KEY = "bme_emk_pwa_state_v1";
+const STORAGE_KEY = "bme_emk_pwa_state_v2";
 
 let state = loadState();
 let currentFilter = "all";
@@ -199,24 +201,21 @@ function renderHeaderAndDashboard() {
   const quoteIdx = (new Date().getHours() + new Date().getDate()) % LOVE_QUOTES.length;
   document.getElementById("love-quote").textContent = LOVE_QUOTES[quoteIdx];
 
-  // Félév legördülő
   const sel = document.getElementById("semester-selector");
   sel.innerHTML = Object.keys(state.semesters)
     .map(s => `<option value="${s}" ${s === state.activeSemester ? "selected" : ""}>${s}</option>`)
     .join("");
 
-  // Kreditszámítás
   const completedCr = state.subjects.filter(s => s.status === "completed").reduce((a, b) => a + b.credits, 0);
   const inprogCr = state.subjects.filter(s => s.status === "inprogress").reduce((a, b) => a + b.credits, 0);
   const remCr = Math.max(0, 240 - completedCr - inprogCr);
-  const estSem = Math.ceil(remCr / 28);
+  const estSem = Math.max(1, Math.ceil(remCr / 28));
 
   document.getElementById("stat-completed").textContent = `${completedCr} / 240`;
   document.getElementById("progress-completed").style.width = `${Math.min(100, (completedCr / 240) * 100)}%`;
   document.getElementById("stat-inprogress").textContent = `${inprogCr} kr`;
   document.getElementById("stat-remaining").textContent = `Hátra van: ${remCr} kr (~${estSem} félév)`;
 
-  // Következő óra keresése
   const curSemData = state.semesters[state.activeSemester];
   const dayNames = ["Vasárnap", "Hétfő", "Kedd", "Szerda", "Csütörtök", "Péntek", "Szombat"];
   const todayName = dayNames[new Date().getDay()];
@@ -234,7 +233,6 @@ function renderHeaderAndDashboard() {
     document.getElementById("next-class-box").innerHTML = `<strong>Nincs rögzített óra</strong><span>Töltsd fel a Neptun .ics fájlt!</span>`;
   }
 
-  // Közelgő ZH-k a kezdőlapon
   const dashExams = document.getElementById("dashboard-exams");
   const openExams = curSemData.exams.filter(e => !e.passed);
   if (openExams.length === 0) {
@@ -254,11 +252,15 @@ function renderHeaderAndDashboard() {
 
 // === 4. TÁRGYGRÁF ÉS ELŐKÖVETELMÉNYEK ===
 function isSubjectUnlocked(subj) {
-  if (!subj.prereqs || subj.prereqs.length === 0) return true;
-  return subj.prereqs.every(pid => {
+  const strongOk = (subj.prereqs || []).every(pid => {
+    const p = state.subjects.find(x => x.id === pid);
+    return p && p.status === "completed";
+  });
+  const parallelOk = (subj.parallelPrereqs || []).every(pid => {
     const p = state.subjects.find(x => x.id === pid);
     return p && (p.status === "completed" || p.status === "inprogress");
   });
+  return strongOk && parallelOk;
 }
 
 function setupFilters() {
@@ -305,17 +307,24 @@ function renderGraph() {
         badgeText = unlocked ? "Felvehető" : "Zárolt";
       }
 
-      const prereqNames = s.prereqs
+      const strongNames = (s.prereqs || [])
         .map(pid => state.subjects.find(x => x.id === pid)?.name)
-        .filter(Boolean)
-        .join(", ");
+        .filter(Boolean);
+      const parallelNames = (s.parallelPrereqs || [])
+        .map(pid => {
+          const name = state.subjects.find(x => x.id === pid)?.name;
+          return name ? `${name} (párhuzamosan is)` : null;
+        })
+        .filter(Boolean);
+
+      const allPrereqText = [...strongNames, ...parallelNames].join(", ");
 
       const item = document.createElement("div");
       item.className = `subject-item ${visualClass}`;
       item.innerHTML = `
         <div>
           <div class="subject-name">${s.name}</div>
-          <div class="subject-meta">${s.credits} kredit ${prereqNames ? `• Előköv.: ${prereqNames}` : ""}</div>
+          <div class="subject-meta">${s.credits} kredit ${allPrereqText ? `• Előköv.: ${allPrereqText}` : ""}</div>
         </div>
         <span class="status-badge">${badgeText}</span>
       `;
@@ -345,14 +354,12 @@ function cycleSubjectStatus(id) {
 
 // === 5. ÓRAREND, .ICS IMPORT ÉS ZH KEZELŐ ===
 function setupForms() {
-  // Félévváltás
   document.getElementById("semester-selector").addEventListener("change", e => {
     state.activeSemester = e.target.value;
     saveState();
     renderAll();
   });
 
-  // Új félév indítása
   document.getElementById("new-semester-btn").addEventListener("click", () => {
     const newName = prompt("Add meg az új félév nevét (pl. 2026/27/2):", "2026/27/2");
     if (!newName) return;
@@ -365,13 +372,11 @@ function setupForms() {
     alert(`Új félév (${newName}) létrehozva! Most feltöltheted az új Neptun .ics órarendet.`);
   });
 
-  // JSON mentés
   document.getElementById("export-backup-btn").addEventListener("click", () => {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
     downloadBlob(blob, `bme-tervrajz-mentes-${state.activeSemester.replace(/\//g, "-")}.json`);
   });
 
-  // Neptun .ics import
   document.getElementById("ics-input").addEventListener("change", async e => {
     const file = e.target.files[0];
     if (!file) return;
@@ -387,7 +392,6 @@ function setupForms() {
     }
   });
 
-  // Óra hozzáadása űrlap
   document.getElementById("add-class-toggle").addEventListener("click", () => {
     document.getElementById("add-class-form").classList.toggle("hidden");
   });
@@ -408,7 +412,6 @@ function setupForms() {
     renderAll();
   });
 
-  // ZH / Vizsga hozzáadása
   document.getElementById("exam-form").addEventListener("submit", e => {
     e.preventDefault();
     state.semesters[state.activeSemester].exams.push({
@@ -426,10 +429,8 @@ function setupForms() {
     scheduleLocalReminders();
   });
 
-  // ZH-k exportálása iPhone naptárba
   document.getElementById("export-exams-ics").addEventListener("click", exportExamsToICS);
 
-  // Push értesítés gomb
   document.getElementById("notif-btn").addEventListener("click", async () => {
     if (!("Notification" in window)) {
       alert("Ez a böngésző nem támogatja a push értesítéseket. Előbb tedd ki a Főképernyőre!");
