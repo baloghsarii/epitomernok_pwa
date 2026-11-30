@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ÉpítőMérnök" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>BME ÉMK • Tervrajz & Tárgykövető</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Fejléc -->
+    <header class="topbar">
+      <div>
+        <span class="badge-spec">BME ÉMK • ÉTM Specializáció</span>
+        <h1 id="greeting-title">Szia, Bucifej!</h1>
+      </div>
+      <div class="topbar-actions">
+        <select id="semester-selector" aria-label="Félév választó"></select>
+        <button id="notif-btn" class="icon-btn" title="Értesítések engedélyezése">🔔</button>
+      </div>
+    </header>
+
+    <!-- Fő tartalom -->
+    <main class="content">
+      <!-- 1. KEZDŐLAP -->
+      <section id="tab-dashboard" class="tab-view active">
+        <div class="love-card">
+          <p id="love-quote">Ma is eggyel közelebb kerülsz a diplomához, Szerelmem. Ügyes leszel!</p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">Teljesített kredit</span>
+            <strong class="stat-value" id="stat-completed">125 / 240</strong>
+            <div class="progress-bar"><div class="progress-fill" id="progress-completed"></div></div>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Folyamatban</span>
+            <strong class="stat-value accent" id="stat-inprogress">20 kr</strong>
+            <span class="stat-sub" id="stat-remaining">Hátra van: 95 kr (~3-4 félév)</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Következő óra</h2>
+            <span class="pill" id="next-class-day">Hétfő</span>
+          </div>
+          <div id="next-class-box" class="highlight-box">
+            <strong>Acélszerkezetek</strong>
+            <span>08:15 – 10:00 • Terem: K-M-79</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Közelgő ZH / Vizsga</h2>
+            <button class="text-btn" onclick="switchTab('schedule')">+ Új rögzítése</button>
+          </div>
+          <div id="dashboard-exams"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Félév kezelése</h2>
+          </div>
+          <p class="muted-text">Új félév indulásakor lezárhatod a mostani órarendet és számonkéréseket – a teljesített tárgyaid és randi kuponjaid megmaradnak.</p>
+          <div class="btn-row">
+            <button class="btn-secondary" id="new-semester-btn">Új félév indítása</button>
+            <button class="btn-outline" id="export-backup-btn">Mentés (JSON)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. TÁRGYGRÁF -->
+      <section id="tab-graph" class="tab-view">
+        <div class="filter-bar">
+          <button class="filter-chip active" data-filter="all">Összes</button>
+          <button class="filter-chip" data-filter="available">Felvehető</button>
+          <button class="filter-chip" data-filter="inprogress">Folyamatban</button>
+          <button class="filter-chip" data-filter="completed">Teljesített</button>
+          <button class="filter-chip" data-filter="locked">Zárolt</button>
+        </div>
+        <p class="helper-note">Koppints bármelyik tárgyra a státusz váltásához (Teljesített / Folyamatban / Hátralévő).</p>
+        <div id="curriculum-container"></div>
+      </section>
+
+      <!-- 3. ÓRAREND & ZH/VIZSGA -->
+      <section id="tab-schedule" class="tab-view">
+        <div class="card">
+          <div class="card-header">
+            <h2>Neptun órarend import (.ics)</h2>
+          </div>
+          <p class="muted-text">Töltsd fel a Neptunból exportált <code>.ics</code> fájlt, és az app automatikusan frissíti a heti óráidat.</p>
+          <label class="file-upload-btn">
+            📂 Neptun .ics fájl kiválasztása
+            <input type="file" id="ics-input" accept=".ics,text/calendar" hidden />
+          </label>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Heti órarend</h2>
+            <button class="text-btn" id="add-class-toggle">+ Óra hozzáadása</button>
+          </div>
+          <form id="add-class-form" class="inline-form hidden">
+            <select id="class-day" required>
+              <option value="Hétfő">Hétfő</option>
+              <option value="Kedd">Kedd</option>
+              <option value="Szerda">Szerda</option>
+              <option value="Csütörtök">Csütörtök</option>
+              <option value="Péntek">Péntek</option>
+            </select>
+            <input type="text" id="class-name" placeholder="Tárgy neve" required />
+            <div class="form-row-2">
+              <input type="time" id="class-start" value="08:15" required />
+              <input type="time" id="class-end" value="10:00" required />
+            </div>
+            <input type="text" id="class-room" placeholder="Terem (pl. K-M-79)" required />
+            <button type="submit" class="btn-primary">Óra mentése</button>
+          </form>
+          <div id="timetable-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>ZH-k, Vizsgák és Beadandók</h2>
+            <button class="text-btn" id="export-exams-ics">📅 iPhone Naptárba</button>
+          </div>
+          <form id="exam-form" class="inline-form">
+            <input type="text" id="exam-subject" placeholder="Tárgy (pl. Építőanyagok II.)" required />
+            <div class="form-row-2">
+              <select id="exam-type">
+                <option value="ZH">ZH</option>
+                <option value="Pót-ZH">Pót-ZH</option>
+                <option value="Vizsga">Vizsga</option>
+                <option value="Beadandó">Beadandó</option>
+              </select>
+              <input type="number" id="exam-max-pts" placeholder="Max pont (pl. 30)" min="1" />
+            </div>
+            <div class="form-row-2">
+              <input type="datetime-local" id="exam-datetime" required />
+              <input type="text" id="exam-room" placeholder="Terem / Helyszín" />
+            </div>
+            <button type="submit" class="btn-primary">+ Számonkérés felvétele</button>
+          </form>
+          <div id="exams-list"></div>
+        </div>
+      </section>
+
+      <!-- 4. RANDI KUPONOK -->
+      <section id="tab-coupons" class="tab-view">
+        <div class="coupon-hero">
+          <h2>Randi Kupon Tárca</h2>
+          <p>Minden sikeresen kipipált ZH, vizsga vagy teljesített tárgy után egy újabb közös élményt nyersz!</p>
+          <div class="coupon-counter">
+            <span>Beváltható kuponjaid:</span>
+            <strong id="available-coupons-count">1 db</strong>
+          </div>
+        </div>
+        <div id="coupons-list" class="coupons-grid"></div>
+      </section>
+
+      <!-- 5. DIPLOMA-KISOKOS -->
+      <section id="tab-guide" class="tab-view">
+        <div class="card">
+          <h2>BME ÉMK Diploma-kisokos</h2>
+          <p class="muted-text">Építőmérnöki BSc • 2022-es mintatanterv • Építéstechnológia és menedzsment specializáció</p>
+
+          <div class="guide-block">
+            <h3>1. Kreditkövetelmények (Összesen: 240 kredit)</h3>
+            <ul>
+              <li><strong>Természettudományos alapozó ismeretek:</strong> 47 kredit</li>
+              <li><strong>Gazdasági és humán ismeretek:</strong> 16 kredit</li>
+              <li><strong>Szakmai törzsanyag:</strong> 115 kredit</li>
+              <li><strong>Specializáció (ÉTM):</strong> 37 kredit (beleértve a 15 kredites szakdolgozat-készítést)</li>
+              <li><strong>Szabadon választható tárgyak:</strong> legalább 10 kredit (a gráfon 6 blokk)</li>
+              <li><strong>Testnevelés:</strong> 2 félév kötelező (0 kredit, aláíráshoz kötött – <em>neked már mindkettő megvan!</em>)</li>
+            </ul>
+          </div>
+
+          <div class="guide-block">
+            <h3>2. Szakmai gyakorlat</h3>
+            <ul>
+              <li>Legalább <strong>6 hét (240 óra)</strong> összefüggő szakmai gyakorlat építőipari kivitelező, tervező vagy beruházó cégnél.</li>
+              <li>Általában a 6. félév utáni nyáron érdemes teljesíteni, előzetes kari jóváhagyással és munkáltatói igazolással.</li>
+              <li>0 kredites, de az <strong>abszolutórium feltétele</strong>!</li>
+            </ul>
+          </div>
+
+          <div class="guide-block">
+            <h3>3. Nyelvi követelmények</h3>
+            <ul>
+              <li>A 2022-ben hatályba lépett felsőoktatási törvénymódosítás alapján a BME ÉMK nem ír elő külön állami nyelvvizsga-bizonyítványt a diploma kiadásához, <strong>de</strong> a szakmai idegen nyelvi / szaknyelvi kimeneti követelményeket (ha a mintatanterv tartalmazza) teljesíteni kell.</li>
+            </ul>
+          </div>
+
+          <div class="guide-block">
+            <h3>4. Abszolutórium és Záróvizsga</h3>
+            <ul>
+              <li><strong>Abszolutórium (végbizonyítvány):</strong> mind a 240 kredit megszerzése + 2 félév testnevelés + 6 hetes szakmai gyakorlat teljesítése.</li>
+              <li><strong>Szakdolgozat:</strong> két féléven átívelő (<em>Szakdolgozat előkészítő</em> + <em>Szakdolgozat</em>), bírálattal és védéssel.</li>
+              <li><strong>Záróvizsga:</strong> a szakdolgozat megvédése + komplex szóbeli vizsga a törzsanyag és az Építéstechnológia és menedzsment specializáció kijelölt tárgycsoportjaiból.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Alsó navigáció -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="dashboard"><span>🏠</span><small>Kezdőlap</small></button>
+      <button class="nav-item" data-tab="graph"><span>📐</span><small>Tárgygráf</small></button>
+      <button class="nav-item" data-tab="schedule"><span>📅</span><small>Órarend & ZH</small></button>
+      <button class="nav-item" data-tab="coupons"><span>🎟️</span><small>Kuponok</small></button>
+      <button class="nav-item" data-tab="guide"><span>🎓</span><small>Diploma</small></button>
+    </nav>
+  </div>
+
+  <!-- Nyeremény felugró ablak -->
+  <div id="reward-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-emoji">🎉🎟️❤️</div>
+      <h3>Gratulálok, Szerelmem!</h3>
+      <p>Szép munka volt! Nyertél egy újabb randi kupont:</p>
+      <div class="won-coupon-box" id="won-coupon-title">Kávéházas randi</div>
+      <button class="btn-primary" onclick="closeRewardModal()">Beteszem a tárcámba</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

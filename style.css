@@ -1,0 +1,596 @@
+:root {
+  --bg: #0b1120;
+  --surface: #131c31;
+  --surface-2: #1c2842;
+  --border: rgba(148, 163, 184, 0.16);
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --primary: #38bdf8;
+  --accent: #f59e0b;
+  --love: #fb7185;
+  --green-dark: #15803d;
+  --green-mid: #22c55e;
+  --green-soft: rgba(74, 222, 128, 0.18);
+  --radius: 16px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--text);
+  line-height: 1.45;
+  padding-bottom: calc(82px + env(safe-area-inset-bottom));
+}
+
+.app-shell {
+  max-width: 540px;
+  margin: 0 auto;
+  min-height: 100vh;
+}
+
+/* Fejléc */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: calc(14px + env(safe-area-inset-top)) 16px 14px;
+  background: rgba(11, 17, 32, 0.88);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+
+.badge-spec {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.topbar h1 {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.topbar-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+select, input {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 9px 11px;
+  border-radius: 10px;
+  font-size: 14px;
+  width: 100%;
+}
+
+.topbar-actions select {
+  width: auto;
+  font-size: 12px;
+  padding: 7px 9px;
+}
+
+.icon-btn {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* Tartalom */
+.content {
+  padding: 16px;
+}
+
+.tab-view {
+  display: none;
+  animation: fadeIn 0.2s ease;
+}
+
+.tab-view.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Kártyák */
+.love-card {
+  background: linear-gradient(135deg, rgba(251, 113, 133, 0.18), rgba(56, 189, 248, 0.14));
+  border: 1px solid rgba(251, 113, 133, 0.35);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 14px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.stat-card, .card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 15px;
+  margin-bottom: 14px;
+}
+
+.stat-card {
+  margin-bottom: 0;
+}
+
+.stat-label {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.stat-value {
+  display: block;
+  font-size: 21px;
+  margin: 4px 0;
+}
+
+.stat-value.accent {
+  color: var(--accent);
+}
+
+.stat-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.progress-bar {
+  height: 7px;
+  background: var(--surface-2);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green-mid), var(--primary));
+  width: 52%;
+  transition: width 0.3s ease;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.card-header h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.pill {
+  background: rgba(56, 189, 248, 0.16);
+  color: var(--primary);
+  font-size: 12px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-weight: 600;
+}
+
+.highlight-box {
+  background: var(--surface-2);
+  border-left: 3px solid var(--primary);
+  padding: 12px;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.highlight-box span {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* Gombok & Űrlapok */
+.btn-primary, .btn-secondary, .btn-outline, .file-upload-btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  padding: 11px 14px;
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  width: 100%;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #082f49;
+}
+
+.btn-secondary {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.file-upload-btn {
+  background: rgba(56, 189, 248, 0.14);
+  color: var(--primary);
+  border: 1px dashed var(--primary);
+  margin-top: 8px;
+}
+
+.text-btn {
+  background: none;
+  border: none;
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-row, .form-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.inline-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.muted-text, .helper-note {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+/* Tárgygráf */
+.filter-bar {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+}
+
+.filter-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  padding: 6px 12px;
+  border-radius: 99px;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.filter-chip.active {
+  background: var(--primary);
+  color: #082f49;
+  font-weight: 600;
+  border-color: var(--primary);
+}
+
+.semester-group {
+  margin-bottom: 16px;
+}
+
+.semester-title {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.subject-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 11px 13px;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.subject-item.completed {
+  border-left: 4px solid var(--green-dark);
+  background: rgba(21, 128, 61, 0.14);
+}
+
+.subject-item.inprogress {
+  border-left: 4px solid var(--green-mid);
+  background: rgba(34, 197, 94, 0.14);
+}
+
+.subject-item.available {
+  border-left: 4px solid var(--primary);
+}
+
+.subject-item.locked {
+  opacity: 0.65;
+}
+
+.subject-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.subject-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.status-badge {
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--surface-2);
+}
+
+/* Órarend & ZH lista */
+.list-row {
+  background: var(--surface-2);
+  border-radius: 11px;
+  padding: 11px 12px;
+  margin-bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.list-row strong {
+  display: block;
+  font-size: 14px;
+}
+
+.list-row span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.exam-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.btn-pass {
+  background: var(--green-mid);
+  color: #052e16;
+  border: none;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-del {
+  background: rgba(244, 63, 94, 0.15);
+  color: #fda4af;
+  border: none;
+  padding: 7px 9px;
+  border-radius: 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+/* Randi Kuponok */
+.coupon-hero {
+  background: linear-gradient(135deg, rgba(251, 113, 133, 0.22), rgba(245, 158, 11, 0.18));
+  border: 1px solid rgba(251, 113, 133, 0.4);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.coupon-hero p {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin: 6px 0 12px;
+}
+
+.coupon-counter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(11, 17, 32, 0.55);
+  padding: 10px 12px;
+  border-radius: 10px;
+}
+
+.coupon-card {
+  background: var(--surface);
+  border: 1px dashed var(--love);
+  border-radius: var(--radius);
+  padding: 15px;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.coupon-card.redeemed {
+  opacity: 0.5;
+  border-style: solid;
+  border-color: var(--border);
+}
+
+.coupon-card h3 {
+  font-size: 15px;
+  color: #fecdd3;
+}
+
+.coupon-card p {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+.redeem-btn {
+  background: var(--love);
+  color: #4c0519;
+  border: none;
+  padding: 9px 13px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* Diploma-kisokos */
+.guide-block {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.guide-block h3 {
+  font-size: 14px;
+  color: var(--primary);
+  margin-bottom: 6px;
+}
+
+.guide-block ul {
+  padding-left: 18px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.guide-block li {
+  margin-bottom: 5px;
+}
+
+/* Alsó navigáció */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  max-width: 540px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  background: rgba(15, 23, 42, 0.94);
+  backdrop-filter: blur(16px);
+  border-top: 1px solid var(--border);
+  padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+  z-index: 30;
+}
+
+.nav-item {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+}
+
+.nav-item span {
+  font-size: 18px;
+}
+
+.nav-item small {
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.nav-item.active {
+  color: var(--primary);
+}
+
+/* Modal */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  z-index: 50;
+}
+
+.modal-card {
+  background: var(--surface);
+  border: 1px solid var(--love);
+  border-radius: 20px;
+  padding: 24px;
+  text-align: center;
+  max-width: 360px;
+  width: 100%;
+}
+
+.modal-emoji {
+  font-size: 36px;
+  margin-bottom: 10px;
+}
+
+.won-coupon-box {
+  background: rgba(251, 113, 133, 0.16);
+  border: 1px dashed var(--love);
+  color: #fecdd3;
+  font-weight: 700;
+  padding: 14px;
+  border-radius: 12px;
+  margin: 14px 0 18px;
+}

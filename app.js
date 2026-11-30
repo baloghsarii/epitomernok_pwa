@@ -1,0 +1,648 @@
+// === 1. ALAPADATOK (BME ÉMK - Építéstechnológia és menedzsment specializáció) ===
+const PET_NAMES = ["Cukor", "Szerelmem", "Bucifej"];
+
+const LOVE_QUOTES = [
+  "Jó reggelt, Bucifej! Ma is eggyel közelebb kerülsz a diplomához. Ügyes leszel!",
+  "Hajrá ma is, Szerelmem! Tudom, hogy rengeteget dolgozol érte, nagyon büszke vagyok rád!",
+  "Ne felejts el inni egy kis vizet két előadás között, Cukor!",
+  "Méghogy nem megy? Te vagy a legokosabb leendő építőmérnök, Bucifej!",
+  "Ha sikeres lesz a következő számonkérés, egy újabb randi kupon landol a tárcádban, Szerelmem!",
+  "Minden egyes teljesített kredit egy újabb tégla a közös jövőnkben, Cukor!"
+];
+
+const COUPON_POOL = [
+  { title: "Közös bekuckózós filmest", desc: "Te választod a filmet, én hozom a nasit és a takarót." },
+  { title: "Séf ajánlata – Ebéd nálam", desc: "Egy általad választott, frissen főzött kedvenc ebéd csak neked." },
+  { title: "Édes jutalom", desc: "Elkészítem a kedvenc sütidet, pont úgy, ahogy szereted." },
+  { title: "Kávéházas randi", desc: "Egy nyugodt délutáni kávé és süti bárhol, ahová vágysz." },
+  { title: "Gyertyafényes éttermi vacsora", desc: "Kiöltözős, telefonmentes este a kedvenc helyünkön." },
+  { title: "Naplementés piknik", desc: "Pokróc, finom falatok és egy kis kettesben töltött nyugalom a szabadban." },
+  { title: "Közös kirándulás & világmegváltás", desc: "Egész napos kimozdulás a természetbe, minden szervezést én vállalok." },
+  { title: "15 perces stresszoldó hátmasszázs", desc: "Kötelező beváltani egy húzósabb vizsgaidőszaki nap után." },
+  { title: "„Kívánj bármit” lusta vasárnap", desc: "Reggeli az ágyba, és semmi házimunka vagy tanulás aznapra." },
+  { title: "Éjszakai autózás kedvenc zenékkel", desc: "Csak mi ketten, zene és beszélgetés késő estig." }
+];
+
+// A fotó és a 8. félév alapján rögzített tárgygráf (125 teljesített, 20 folyamatban)
+const INITIAL_SUBJECTS = [
+  // 1. félév
+  { id: "geo1", sem: 1, name: "Geodézia I.", credits: 4, status: "completed", prereqs: [] },
+  { id: "kem", sem: 1, name: "Építőmérnöki kémia", credits: 3, status: "completed", prereqs: [] },
+  { id: "abr", sem: 1, name: "Építőmérnöki ábrázolás", credits: 3, status: "completed", prereqs: [] },
+  { id: "cad", sem: 1, name: "Építőmérnöki CAD", credits: 3, status: "completed", prereqs: [] },
+  { id: "geol", sem: 1, name: "Geológia", credits: 3, status: "completed", prereqs: [] },
+  { id: "stat", sem: 1, name: "A statika és dinamika alapjai", credits: 5, status: "completed", prereqs: [] },
+  { id: "mat1", sem: 1, name: "Matematika A1a", credits: 6, status: "completed", prereqs: [] },
+  { id: "fiz", sem: 1, name: "Építőmérnöki fizika", credits: 3, status: "completed", prereqs: [] },
+
+  // 2. félév
+  { id: "geo2", sem: 2, name: "Geodézia II.", credits: 4, status: "completed", prereqs: ["geo1"] },
+  { id: "epany1", sem: 2, name: "Építőanyagok I.", credits: 4, status: "completed", prereqs: ["kem"] },
+  { id: "inf", sem: 2, name: "Építőmérnöki informatika", credits: 3, status: "completed", prereqs: [] },
+  { id: "magas0", sem: 2, name: "Magasépítéstan alapjai", credits: 3, status: "completed", prereqs: ["abr"] },
+  { id: "szil", sem: 2, name: "Elemi szilárdságtan", credits: 5, status: "completed", prereqs: ["stat"] },
+  { id: "hidr1", sem: 2, name: "Hidraulika I.", credits: 4, status: "completed", prereqs: ["fiz"] },
+  { id: "mat2", sem: 2, name: "Matematika A2a", credits: 6, status: "completed", prereqs: ["mat1"] },
+  { id: "tesi1", sem: 2, name: "Testnevelés BSc 1/A", credits: 0, status: "completed", prereqs: [] },
+
+  // 3. félév
+  { id: "geom", sem: 3, name: "Geodézia mérőgyakorlat", credits: 2, status: "completed", prereqs: ["geo2"] },
+  { id: "talaj", sem: 3, name: "Talajmechanika", credits: 4, status: "inprogress", prereqs: ["geol"] },
+  { id: "terinf", sem: 3, name: "Térinformatika", credits: 3, status: "completed", prereqs: ["geo2"] },
+  { id: "tartmer", sem: 3, name: "Tartószerkezetek méretezésének alapjai", credits: 3, status: "completed", prereqs: ["szil"] },
+  { id: "vasut", sem: 3, name: "Vasúti pályák", credits: 3, status: "completed", prereqs: ["geo2"] },
+  { id: "korny", sem: 3, name: "Környezetmérnöki alapok", credits: 2, status: "completed", prereqs: [] },
+  { id: "kozm1", sem: 3, name: "Közművek I.", credits: 3, status: "completed", prereqs: ["hidr1"] },
+  { id: "hidrol1", sem: 3, name: "Hidrológia I.", credits: 3, status: "completed", prereqs: ["hidr1"] },
+  { id: "mat3", sem: 3, name: "Matematika A3 építőmérnököknek", credits: 4, status: "completed", prereqs: ["mat2"] },
+  { id: "tesi2", sem: 3, name: "Testnevelés BSc 2/A", credits: 0, status: "completed", prereqs: [] },
+  { id: "tstat1", sem: 3, name: "Tartók statikája I.", credits: 4, status: "inprogress", prereqs: ["szil"] },
+
+  // 4. félév
+  { id: "foldm", sem: 4, name: "Földművek", credits: 3, status: "remaining", prereqs: ["talaj"] },
+  { id: "acel", sem: 4, name: "Acélszerkezetek", credits: 3, status: "inprogress", prereqs: ["tartmer"] },
+  { id: "vasb", sem: 4, name: "Vasbetonszerkezetek", credits: 4, status: "inprogress", prereqs: ["tartmer"] },
+  { id: "utak", sem: 4, name: "Utak", credits: 3, status: "completed", prereqs: ["geo2"] },
+  { id: "vizep", sem: 4, name: "Vízépítés és vízgazdálkodás", credits: 3, status: "completed", prereqs: ["hidrol1"] },
+  { id: "komm", sem: 4, name: "Építőmérnöki kommunikációs készs.-Bz", credits: 2, status: "completed", prereqs: [] },
+  { id: "uzljog", sem: 4, name: "Üzleti jog", credits: 2, status: "completed", prereqs: [] },
+  { id: "magas1", sem: 4, name: "Magasépítéstan I.", credits: 4, status: "completed", prereqs: ["magas0"] },
+  { id: "faszerk", sem: 4, name: "Faszerkezetek", credits: 2, status: "inprogress", prereqs: ["tartmer"] },
+  { id: "altszil", sem: 4, name: "Általános szilárdságtan", credits: 4, status: "remaining", prereqs: ["tstat1"] },
+
+  // 5. félév
+  { id: "alapoz", sem: 5, name: "Alapozás", credits: 4, status: "remaining", prereqs: ["talaj", "vasb"] },
+  { id: "menedzs", sem: 5, name: "Menedzsment és vállalkozásgazdaságtan", credits: 4, status: "completed", prereqs: [] },
+  { id: "epany2", sem: 5, name: "Építőanyagok II.", credits: 3, status: "inprogress", prereqs: ["epany1"] },
+  { id: "magas2", sem: 5, name: "Magasépítéstan II.", credits: 4, status: "completed", prereqs: ["magas1"] },
+  { id: "aceloszv", sem: 5, name: "Acél- és öszvérszerkezetek", credits: 4, status: "remaining", prereqs: ["acel"] },
+  { id: "vasbfal", sem: 5, name: "Vasbeton- és falszerkezetek", credits: 4, status: "remaining", prereqs: ["vasb"] },
+  { id: "hidak", sem: 5, name: "Hidak és infrastruktúra szerkezetek", credits: 4, status: "remaining", prereqs: ["acel", "vasb"] },
+  { id: "szerklab", sem: 5, name: "Szerkezet és anyagvizsgáló laborgyakorlat", credits: 2, status: "remaining", prereqs: ["epany2", "vasb"] },
+  { id: "tstat2", sem: 5, name: "Tartók statikája II.", credits: 4, status: "remaining", prereqs: ["tstat1"] },
+
+  // 6. félév
+  { id: "mikro", sem: 6, name: "Mikro- és makroökonómia", credits: 4, status: "completed", prereqs: [] },
+  { id: "epproj", sem: 6, name: "Építési projektek szervezése", credits: 4, status: "remaining", prereqs: ["menedzs", "epany2"] },
+  { id: "kozetm", sem: 6, name: "Kőzetmechanika", credits: 3, status: "completed", prereqs: ["geol"] },
+  { id: "foldal", sem: 6, name: "Földalatti műtárgyak, mélyalapozás", credits: 4, status: "remaining", prereqs: ["alapoz", "kozetm"] },
+  { id: "cad3d", sem: 6, name: "3D szerkezetkonstruálás", credits: 3, status: "remaining", prereqs: ["aceloszv", "vasbfal"] },
+  { id: "szerkterv", sem: 6, name: "Szerkezettervezés projektfeladat", credits: 5, status: "remaining", prereqs: ["aceloszv", "vasbfal"] },
+  { id: "eptech1", sem: 6, name: "Építéstechnológia I.", credits: 4, status: "completed", prereqs: ["magas1"] },
+  { id: "tobbdim", sem: 6, name: "Többdimenziós projektelemzés", credits: 3, status: "remaining", prereqs: ["epproj"] },
+
+  // 7. félév
+  { id: "telep", sem: 7, name: "Település- és régiófejlesztés", credits: 3, status: "completed", prereqs: [] },
+  { id: "szab1", sem: 7, name: "Szabadon választható 1", credits: 2, status: "completed", prereqs: [] },
+  { id: "szab2", sem: 7, name: "Szabadon választható 2", credits: 2, status: "completed", prereqs: [] },
+  { id: "szab3", sem: 7, name: "Szabadon választható 3", credits: 2, status: "completed", prereqs: [] },
+  { id: "kozig", sem: 7, name: "Közigazgatástan, ingatlan nyilvántartás", credits: 3, status: "completed", prereqs: [] },
+  { id: "szerkgeo", sem: 7, name: "Szerkezetek geodéziája mérőgyak.", credits: 2, status: "remaining", prereqs: ["geom"] },
+  { id: "tartdin", sem: 7, name: "Tartók dinamikája", credits: 3, status: "remaining", prereqs: ["tstat2"] },
+  { id: "techgyak", sem: 7, name: "Technikusi gyakorlat", credits: 3, status: "remaining", prereqs: ["eptech1", "epany2"] },
+  { id: "eptech2", sem: 7, name: "Építéstechnológia II.", credits: 4, status: "remaining", prereqs: ["eptech1"] },
+  { id: "nagylet", sem: 7, name: "Mérnöki nagylétesítmények megvalósítása", credits: 4, status: "remaining", prereqs: ["eptech2", "alapoz"] },
+  { id: "szerkszerv", sem: 7, name: "Szerkezetek szerelésének szervezése", credits: 4, status: "remaining", prereqs: ["eptech2", "acel"] },
+  { id: "magastech", sem: 7, name: "Magasépítési technológia projektfeladat", credits: 5, status: "remaining", prereqs: ["eptech2", "magas2"] },
+
+  // 8. félév
+  { id: "szab4", sem: 8, name: "Szabadon választható 4", credits: 2, status: "remaining", prereqs: [] },
+  { id: "szab5", sem: 8, name: "Szabadon választható 5", credits: 2, status: "remaining", prereqs: [] },
+  { id: "szab6", sem: 8, name: "Szabadon választható 6", credits: 2, status: "remaining", prereqs: [] },
+  { id: "szakd1", sem: 8, name: "Szakdolgozat előkészítő", credits: 5, status: "remaining", prereqs: ["eptech1"] },
+  { id: "szakd2", sem: 8, name: "Szakdolgozat", credits: 10, status: "remaining", prereqs: ["szakd1"] }
+];
+
+// A feltöltött órarend képről kiolvasott órák
+const INITIAL_TIMETABLE = [
+  { id: "c1", day: "Hétfő", start: "08:15", end: "10:00", name: "Acélszerkezetek", room: "K-M-79" },
+  { id: "c2", day: "Hétfő", start: "10:15", end: "12:00", name: "Építőanyagok II.", room: "MM-MG-MM-2-00" },
+  { id: "c3", day: "Hétfő", start: "12:15", end: "14:00", name: "Tartók statikája I.", room: "K-M-79" },
+  { id: "c4", day: "Szerda", start: "10:15", end: "12:00", name: "Talajmechanika", room: "K-M-21" },
+  { id: "c5", day: "Csütörtök", start: "08:15", end: "10:00", name: "Vasbetonszerkezetek", room: "K-M-79" },
+  { id: "c6", day: "Csütörtök", start: "10:15", end: "12:00", name: "Tartók statikája I.", room: "K-M-79" },
+  { id: "c7", day: "Péntek", start: "12:15", end: "14:00", name: "Acélszerkezetek", room: "K-M-79" }
+];
+
+const STORAGE_KEY = "bme_emk_pwa_state_v1";
+
+let state = loadState();
+let currentFilter = "all";
+
+function loadState() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) return JSON.parse(raw);
+
+  return {
+    activeSemester: "2026/27/1",
+    semesters: {
+      "2026/27/1": {
+        timetable: INITIAL_TIMETABLE,
+        exams: []
+      }
+    },
+    subjects: INITIAL_SUBJECTS,
+    coupons: [
+      {
+        id: "welcome-coupon",
+        title: "Kávéházas randi",
+        desc: "Üdvözlő kupon az app indulásához – váltsd be bármikor!",
+        redeemed: false,
+        wonAt: "Karácsonyi ajándék"
+      }
+    ]
+  };
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+// === 2. INICIALIZÁLÁS ÉS NAVIGÁCIÓ ===
+document.addEventListener("DOMContentLoaded", () => {
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+
+  setupNavigation();
+  setupFilters();
+  setupForms();
+  renderAll();
+  scheduleLocalReminders();
+});
+
+function setupNavigation() {
+  document.querySelectorAll(".nav-item").forEach(btn => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+}
+
+function switchTab(tabName) {
+  document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active"));
+  document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+  document.getElementById(`tab-${tabName}`).classList.add("active");
+  document.querySelector(`.nav-item[data-tab="${tabName}"]`).classList.add("active");
+}
+
+function renderAll() {
+  renderHeaderAndDashboard();
+  renderGraph();
+  renderScheduleAndExams();
+  renderCoupons();
+}
+
+// === 3. KEZDŐLAP ÉS FÉLÉVVÁLTÁS ===
+function renderHeaderAndDashboard() {
+  const pet = PET_NAMES[new Date().getDate() % PET_NAMES.length];
+  document.getElementById("greeting-title").textContent = `Szia, ${pet}!`;
+
+  const quoteIdx = (new Date().getHours() + new Date().getDate()) % LOVE_QUOTES.length;
+  document.getElementById("love-quote").textContent = LOVE_QUOTES[quoteIdx];
+
+  // Félév legördülő
+  const sel = document.getElementById("semester-selector");
+  sel.innerHTML = Object.keys(state.semesters)
+    .map(s => `<option value="${s}" ${s === state.activeSemester ? "selected" : ""}>${s}</option>`)
+    .join("");
+
+  // Kreditszámítás
+  const completedCr = state.subjects.filter(s => s.status === "completed").reduce((a, b) => a + b.credits, 0);
+  const inprogCr = state.subjects.filter(s => s.status === "inprogress").reduce((a, b) => a + b.credits, 0);
+  const remCr = Math.max(0, 240 - completedCr - inprogCr);
+  const estSem = Math.ceil(remCr / 28);
+
+  document.getElementById("stat-completed").textContent = `${completedCr} / 240`;
+  document.getElementById("progress-completed").style.width = `${Math.min(100, (completedCr / 240) * 100)}%`;
+  document.getElementById("stat-inprogress").textContent = `${inprogCr} kr`;
+  document.getElementById("stat-remaining").textContent = `Hátra van: ${remCr} kr (~${estSem} félév)`;
+
+  // Következő óra keresése
+  const curSemData = state.semesters[state.activeSemester];
+  const dayNames = ["Vasárnap", "Hétfő", "Kedd", "Szerda", "Csütörtök", "Péntek", "Szombat"];
+  const todayName = dayNames[new Date().getDay()];
+  const todayClasses = curSemData.timetable.filter(c => c.day === todayName);
+  const nextClass = todayClasses[0] || curSemData.timetable[0];
+
+  if (nextClass) {
+    document.getElementById("next-class-day").textContent = nextClass.day;
+    document.getElementById("next-class-box").innerHTML = `
+      <strong>${nextClass.name}</strong>
+      <span>${nextClass.start} – ${nextClass.end} • Terem: ${nextClass.room}</span>
+    `;
+  } else {
+    document.getElementById("next-class-day").textContent = "Szabad";
+    document.getElementById("next-class-box").innerHTML = `<strong>Nincs rögzített óra</strong><span>Töltsd fel a Neptun .ics fájlt!</span>`;
+  }
+
+  // Közelgő ZH-k a kezdőlapon
+  const dashExams = document.getElementById("dashboard-exams");
+  const openExams = curSemData.exams.filter(e => !e.passed);
+  if (openExams.length === 0) {
+    dashExams.innerHTML = `<p class="muted-text">Még nincs rögzített ZH vagy vizsga ebben a félévben.</p>`;
+  } else {
+    dashExams.innerHTML = openExams.slice(0, 3).map(e => `
+      <div class="list-row">
+        <div>
+          <strong>${e.subject} (${e.type})</strong>
+          <span>${formatDateTime(e.datetime)} ${e.maxPts ? `• Max: ${e.maxPts} pont` : ""}</span>
+        </div>
+        <button class="btn-pass" onclick="completeExam('${e.id}')">Megvan! ✓</button>
+      </div>
+    `).join("");
+  }
+}
+
+// === 4. TÁRGYGRÁF ÉS ELŐKÖVETELMÉNYEK ===
+function isSubjectUnlocked(subj) {
+  if (!subj.prereqs || subj.prereqs.length === 0) return true;
+  return subj.prereqs.every(pid => {
+    const p = state.subjects.find(x => x.id === pid);
+    return p && (p.status === "completed" || p.status === "inprogress");
+  });
+}
+
+function setupFilters() {
+  document.querySelectorAll(".filter-chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      document.querySelectorAll(".filter-chip").forEach(c => c.classList.remove("active"));
+      chip.classList.add("active");
+      currentFilter = chip.dataset.filter;
+      renderGraph();
+    });
+  });
+}
+
+function renderGraph() {
+  const container = document.getElementById("curriculum-container");
+  container.innerHTML = "";
+
+  for (let sem = 1; sem <= 8; sem++) {
+    const semSubjects = state.subjects.filter(s => {
+      if (s.sem !== sem) return false;
+      const unlocked = isSubjectUnlocked(s);
+      if (currentFilter === "completed") return s.status === "completed";
+      if (currentFilter === "inprogress") return s.status === "inprogress";
+      if (currentFilter === "available") return s.status === "remaining" && unlocked;
+      if (currentFilter === "locked") return s.status === "remaining" && !unlocked;
+      return true;
+    });
+
+    if (semSubjects.length === 0) continue;
+
+    const group = document.createElement("div");
+    group.className = "semester-group";
+    group.innerHTML = `<div class="semester-title">${sem}. mintatantervi félév</div>`;
+
+    semSubjects.forEach(s => {
+      const unlocked = isSubjectUnlocked(s);
+      let visualClass = s.status;
+      let badgeText = "Teljesítve ✓";
+
+      if (s.status === "inprogress") {
+        badgeText = "Folyamatban";
+      } else if (s.status === "remaining") {
+        visualClass = unlocked ? "available" : "locked";
+        badgeText = unlocked ? "Felvehető" : "Zárolt";
+      }
+
+      const prereqNames = s.prereqs
+        .map(pid => state.subjects.find(x => x.id === pid)?.name)
+        .filter(Boolean)
+        .join(", ");
+
+      const item = document.createElement("div");
+      item.className = `subject-item ${visualClass}`;
+      item.innerHTML = `
+        <div>
+          <div class="subject-name">${s.name}</div>
+          <div class="subject-meta">${s.credits} kredit ${prereqNames ? `• Előköv.: ${prereqNames}` : ""}</div>
+        </div>
+        <span class="status-badge">${badgeText}</span>
+      `;
+      item.addEventListener("click", () => cycleSubjectStatus(s.id));
+      group.appendChild(item);
+    });
+
+    container.appendChild(group);
+  }
+}
+
+function cycleSubjectStatus(id) {
+  const subj = state.subjects.find(s => s.id === id);
+  if (!subj) return;
+
+  if (subj.status === "remaining") {
+    subj.status = "inprogress";
+  } else if (subj.status === "inprogress") {
+    subj.status = "completed";
+    grantRandomCoupon(`Tárgy teljesítve: ${subj.name}`);
+  } else {
+    subj.status = "remaining";
+  }
+  saveState();
+  renderAll();
+}
+
+// === 5. ÓRAREND, .ICS IMPORT ÉS ZH KEZELŐ ===
+function setupForms() {
+  // Félévváltás
+  document.getElementById("semester-selector").addEventListener("change", e => {
+    state.activeSemester = e.target.value;
+    saveState();
+    renderAll();
+  });
+
+  // Új félév indítása
+  document.getElementById("new-semester-btn").addEventListener("click", () => {
+    const newName = prompt("Add meg az új félév nevét (pl. 2026/27/2):", "2026/27/2");
+    if (!newName) return;
+    if (!state.semesters[newName]) {
+      state.semesters[newName] = { timetable: [], exams: [] };
+    }
+    state.activeSemester = newName;
+    saveState();
+    renderAll();
+    alert(`Új félév (${newName}) létrehozva! Most feltöltheted az új Neptun .ics órarendet.`);
+  });
+
+  // JSON mentés
+  document.getElementById("export-backup-btn").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    downloadBlob(blob, `bme-tervrajz-mentes-${state.activeSemester.replace(/\//g, "-")}.json`);
+  });
+
+  // Neptun .ics import
+  document.getElementById("ics-input").addEventListener("change", async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const text = await file.text();
+    const parsed = parseNeptunICS(text);
+    if (parsed.length > 0) {
+      state.semesters[state.activeSemester].timetable = parsed;
+      saveState();
+      renderAll();
+      alert(`${parsed.length} óra sikeresen importálva a Neptun fájlból!`);
+    } else {
+      alert("Nem találtam kiolvasható órákat a fájlban.");
+    }
+  });
+
+  // Óra hozzáadása űrlap
+  document.getElementById("add-class-toggle").addEventListener("click", () => {
+    document.getElementById("add-class-form").classList.toggle("hidden");
+  });
+
+  document.getElementById("add-class-form").addEventListener("submit", e => {
+    e.preventDefault();
+    state.semesters[state.activeSemester].timetable.push({
+      id: "c-" + Date.now(),
+      day: document.getElementById("class-day").value,
+      name: document.getElementById("class-name").value.trim(),
+      start: document.getElementById("class-start").value,
+      end: document.getElementById("class-end").value,
+      room: document.getElementById("class-room").value.trim()
+    });
+    e.target.reset();
+    e.target.classList.add("hidden");
+    saveState();
+    renderAll();
+  });
+
+  // ZH / Vizsga hozzáadása
+  document.getElementById("exam-form").addEventListener("submit", e => {
+    e.preventDefault();
+    state.semesters[state.activeSemester].exams.push({
+      id: "ex-" + Date.now(),
+      subject: document.getElementById("exam-subject").value.trim(),
+      type: document.getElementById("exam-type").value,
+      maxPts: document.getElementById("exam-max-pts").value,
+      datetime: document.getElementById("exam-datetime").value,
+      room: document.getElementById("exam-room").value.trim(),
+      passed: false
+    });
+    e.target.reset();
+    saveState();
+    renderAll();
+    scheduleLocalReminders();
+  });
+
+  // ZH-k exportálása iPhone naptárba
+  document.getElementById("export-exams-ics").addEventListener("click", exportExamsToICS);
+
+  // Push értesítés gomb
+  document.getElementById("notif-btn").addEventListener("click", async () => {
+    if (!("Notification" in window)) {
+      alert("Ez a böngésző nem támogatja a push értesítéseket. Előbb tedd ki a Főképernyőre!");
+      return;
+    }
+    const perm = await Notification.requestPermission();
+    if (perm === "granted") {
+      new Notification("Szia, Bucifej! ❤️", {
+        body: "Az értesítések bekapcsolva! Órák és ZH-k előtt szólni fogok."
+      });
+    }
+  });
+}
+
+function parseNeptunICS(icsText) {
+  const events = icsText.split("BEGIN:VEVENT").slice(1);
+  const dayMap = ["Vasárnap", "Hétfő", "Kedd", "Szerda", "Csütörtök", "Péntek", "Szombat"];
+  const results = [];
+  const seen = new Set();
+
+  events.forEach((ev, idx) => {
+    const summaryMatch = ev.match(/SUMMARY:(.*)/);
+    const locationMatch = ev.match(/LOCATION:(.*)/);
+    const dtStartMatch = ev.match(/DTSTART(?:;[^:]*)?:(\d{8}T\d{6})/);
+    const dtEndMatch = ev.match(/DTEND(?:;[^:]*)?:(\d{8}T\d{6})/);
+
+    if (summaryMatch && dtStartMatch) {
+      const name = summaryMatch[1].trim();
+      const room = locationMatch ? locationMatch[1].trim() : "Ismeretlen terem";
+      const s = dtStartMatch[1];
+      const dateObj = new Date(
+        Number(s.slice(0, 4)),
+        Number(s.slice(4, 6)) - 1,
+        Number(s.slice(6, 8)),
+        Number(s.slice(9, 11)),
+        Number(s.slice(11, 13))
+      );
+      const day = dayMap[dateObj.getDay()];
+      const start = `${s.slice(9, 11)}:${s.slice(11, 13)}`;
+      const end = dtEndMatch ? `${dtEndMatch[1].slice(9, 11)}:${dtEndMatch[1].slice(11, 13)}` : "";
+      const key = `${day}-${start}-${name}`;
+
+      if (!seen.has(key)) {
+        seen.add(key);
+        results.push({ id: `ics-${idx}`, day, start, end, name, room });
+      }
+    }
+  });
+
+  return results;
+}
+
+function renderScheduleAndExams() {
+  const cur = state.semesters[state.activeSemester];
+  const ttList = document.getElementById("timetable-list");
+
+  if (cur.timetable.length === 0) {
+    ttList.innerHTML = `<p class="muted-text">Még nincs rögzített óra ebben a félévben.</p>`;
+  } else {
+    ttList.innerHTML = cur.timetable.map(c => `
+      <div class="list-row">
+        <div>
+          <strong>${c.day} • ${c.name}</strong>
+          <span>${c.start} – ${c.end} • ${c.room}</span>
+        </div>
+        <button class="btn-del" onclick="deleteClass('${c.id}')">✕</button>
+      </div>
+    `).join("");
+  }
+
+  const exList = document.getElementById("exams-list");
+  if (cur.exams.length === 0) {
+    exList.innerHTML = `<p class="muted-text">Nincs felvett számonkérés.</p>`;
+  } else {
+    exList.innerHTML = cur.exams.map(e => `
+      <div class="list-row">
+        <div>
+          <strong>${e.subject} – ${e.type} ${e.passed ? "✅" : ""}</strong>
+          <span>${formatDateTime(e.datetime)} ${e.room ? `• ${e.room}` : ""} ${e.maxPts ? `• ${e.maxPts} pont` : ""}</span>
+        </div>
+        <div class="exam-actions">
+          ${!e.passed ? `<button class="btn-pass" onclick="completeExam('${e.id}')">Sikeres!</button>` : ""}
+          <button class="btn-del" onclick="deleteExam('${e.id}')">✕</button>
+        </div>
+      </div>
+    `).join("");
+  }
+}
+
+function deleteClass(id) {
+  const cur = state.semesters[state.activeSemester];
+  cur.timetable = cur.timetable.filter(c => c.id !== id);
+  saveState();
+  renderAll();
+}
+
+function deleteExam(id) {
+  const cur = state.semesters[state.activeSemester];
+  cur.exams = cur.exams.filter(e => e.id !== id);
+  saveState();
+  renderAll();
+}
+
+function completeExam(id) {
+  const cur = state.semesters[state.activeSemester];
+  const exam = cur.exams.find(e => e.id === id);
+  if (!exam || exam.passed) return;
+  exam.passed = true;
+  grantRandomCoupon(`${exam.subject} (${exam.type})`);
+  saveState();
+  renderAll();
+}
+
+function exportExamsToICS() {
+  const exams = state.semesters[state.activeSemester].exams;
+  if (exams.length === 0) {
+    alert("Előbb vegyél fel legalább egy ZH-t vagy vizsgát!");
+    return;
+  }
+
+  let ics = "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//BME EMK Tervrajz//HU\n";
+  exams.forEach(e => {
+    const dt = e.datetime.replace(/[-:]/g, "") + "00";
+    ics += "BEGIN:VEVENT\n";
+    ics += `SUMMARY:${e.subject} (${e.type})${e.maxPts ? ` - ${e.maxPts} pont` : ""}\n`;
+    ics += `DTSTART:${dt}\n`;
+    ics += `LOCATION:${e.room || "BME"}\n`;
+    ics += `DESCRIPTION:Sok sikert, Szerelmem! Ügyes leszel! ❤️\n`;
+    ics += "BEGIN:VALARM\nTRIGGER:-PT60M\nACTION:DISPLAY\nDESCRIPTION:1 óra múlva kezdődik! Hajrá, Bucifej!\nEND:VALARM\n";
+    ics += "END:VEVENT\n";
+  });
+  ics += "END:VCALENDAR";
+
+  downloadBlob(new Blob([ics], { type: "text/calendar" }), "bme-zh-vizsgak.ics");
+}
+
+// === 6. RANDI KUPONOK ===
+function grantRandomCoupon(sourceLabel) {
+  const pick = COUPON_POOL[Math.floor(Math.random() * COUPON_POOL.length)];
+  state.coupons.unshift({
+    id: "cp-" + Date.now(),
+    title: pick.title,
+    desc: pick.desc,
+    redeemed: false,
+    wonAt: sourceLabel
+  });
+  document.getElementById("won-coupon-title").textContent = pick.title;
+  document.getElementById("reward-modal").classList.remove("hidden");
+}
+
+function closeRewardModal() {
+  document.getElementById("reward-modal").classList.add("hidden");
+}
+
+function renderCoupons() {
+  const activeCount = state.coupons.filter(c => !c.redeemed).length;
+  document.getElementById("available-coupons-count").textContent = `${activeCount} db`;
+
+  const list = document.getElementById("coupons-list");
+  list.innerHTML = state.coupons.map(c => `
+    <div class="coupon-card ${c.redeemed ? "redeemed" : ""}">
+      <div>
+        <h3>${c.title}</h3>
+        <p>${c.desc}</p>
+        <p><small>Nyeremény forrása: ${c.wonAt}</small></p>
+      </div>
+      ${
+        c.redeemed
+          ? `<span class="status-badge">Beváltva ❤️</span>`
+          : `<button class="redeem-btn" onclick="redeemCoupon('${c.id}')">Beváltom</button>`
+      }
+    </div>
+  `).join("");
+}
+
+function redeemCoupon(id) {
+  const cp = state.coupons.find(c => c.id === id);
+  if (!cp) return;
+  if (confirm(`Biztosan beváltod most ezt a kupont: "${cp.title}"? Mutasd meg a képernyőt a barátnődnek! ❤️`)) {
+    cp.redeemed = true;
+    saveState();
+    renderCoupons();
+  }
+}
+
+// === 7. SEGÉDFÜGGVÉNYEK ÉS ÉRTESÍTÉSEK ===
+function formatDateTime(dtStr) {
+  if (!dtStr) return "";
+  const d = new Date(dtStr);
+  return d.toLocaleString("hu-HU", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function scheduleLocalReminders() {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  const exams = state.semesters[state.activeSemester].exams.filter(e => !e.passed);
+  exams.forEach(e => {
+    const triggerTime = new Date(e.datetime).getTime() - 30 * 60 * 1000;
+    const delay = triggerTime - Date.now();
+    if (delay > 0 && delay < 24 * 60 * 60 * 1000) {
+      setTimeout(() => {
+        new Notification(`Sok sikert, Szerelmem! ❤️`, {
+          body: `30 perc múlva kezdődik: ${e.subject} (${e.type}). Nagyon ügyes leszel, Bucifej!`
+        });
+      }, delay);
+    }
+  });
+}
