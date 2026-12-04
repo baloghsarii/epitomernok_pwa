@@ -20,7 +20,16 @@ const COUPON_POOL = [
   { title: "Közös kirándulás & világmegváltás", desc: "Egész napos kimozdulás a természetbe, minden szervezést én vállalok." },
   { title: "15 perces stresszoldó hátmasszázs", desc: "Kötelező beváltani egy húzósabb vizsgaidőszaki nap után." },
   { title: "„Kívánj bármit” lusta vasárnap", desc: "Reggeli az ágyba, és semmi házimunka vagy tanulás aznapra." },
-  { title: "Éjszakai autózás kedvenc zenékkel", desc: "Csak mi ketten, zene és beszélgetés késő estig." }
+  { title: "Éjszakai autózás kedvenc zenékkel", desc: "Csak mi ketten, zene és beszélgetés késő estig." },
+  { title: "Társasjáték-maraton kettesben", desc: "Elővesszük a kedvenc társasainkat, készítek hozzá valami finom nasit, és indulhat a visszavágó." },
+  { title: "Nostalgia Disney-est", desc: "Bekuckózunk a takaró alá, és újranézzük a gyerekkori kedvenc Disney-meséinket." },
+  { title: "Állatkerti séta", desc: "Egy nyugodt délutáni séta az állatkertben, sok nevetéssel és közös felfedezéssel." },
+  { title: "Tropicarium kaland", desc: "Ráják, cápák és esőerdő – egy különleges délután a víz alatti világban." },
+  { title: "Gyertyafényes borozgatás", desc: "Két pohár finom bor, halk zene és egy hosszú, telefonmentes beszélgetős este." },
+  { title: "Közös színházi este", desc: "Kiöltözünk és megnézünk egy jó előadást, utána pedig megbeszéljük egy ital mellett." },
+  { title: "Kreatív festős / kézműves délután", desc: "Együtt alkotunk valami maradandót, tehetségtől függetlenül, csak a közös élményért." },
+  { title: "Cukrászda-teszt", desc: "Beülünk egy hangulatos cukrászdába, és megkóstoljuk a legszimpatikusabb sütiket." },
+  { title: "Szabadulószoba-kihívás", desc: "Összedugjuk a fejünket, és 60 perc alatt kijutunk együtt egy izgalmas pályáról." }
 ];
 
 // A BME ÉMK tárgygráf képernyőképei alapján 100%-osan pontosított tárgylista
