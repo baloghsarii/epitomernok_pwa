@@ -226,10 +226,29 @@ function renderHeaderAndDashboard() {
   document.getElementById("stat-remaining").textContent = `Hátra van: ${remCr} kr (~${estSem} félév)`;
 
   const curSemData = state.semesters[state.activeSemester];
-  const dayNames = ["Vasárnap", "Hétfő", "Kedd", "Szerda", "Csütörtök", "Péntek", "Szombat"];
-  const todayName = dayNames[new Date().getDay()];
-  const todayClasses = curSemData.timetable.filter(c => c.day === todayName);
-  const nextClass = todayClasses[0] || curSemData.timetable[0];
+  const dayOrder = { "Hétfő": 1, "Kedd": 2, "Szerda": 3, "Csütörtök": 4, "Péntek": 5, "Szombat": 6, "Vasárnap": 7 };
+  const now = new Date();
+  const currentDayNum = now.getDay() === 0 ? 7 : now.getDay(); // Hétfő = 1 ... Vasárnap = 7
+  const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+  const sortedClasses = [...curSemData.timetable].sort((a, b) => {
+    const dDiff = (dayOrder[a.day] || 8) - (dayOrder[b.day] || 8);
+    if (dDiff !== 0) return dDiff;
+    return a.start.localeCompare(b.start);
+  });
+
+  // Megkeresi az első olyan órát, ami a héten még hátravan (mai napon későbbi, vagy későbbi napon van)
+  let nextClass = sortedClasses.find(c => {
+    const cDay = dayOrder[c.day] || 8;
+    const [h, m] = c.start.split(":").map(Number);
+    const cStartMinutes = h * 60 + m;
+    return cDay > currentDayNum || (cDay === currentDayNum && cStartMinutes > currentMinutes);
+  });
+
+  // Ha ezen a héten már minden óra lement (pl. péntek délután vagy hétvége), a jövő hét első óráját mutatja
+  if (!nextClass && sortedClasses.length > 0) {
+    nextClass = sortedClasses[0];
+  }
 
   if (nextClass) {
     document.getElementById("next-class-day").textContent = nextClass.day;
