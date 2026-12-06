@@ -86,7 +86,7 @@
           <button class="filter-chip" data-filter="completed">Teljesített</button>
           <button class="filter-chip" data-filter="locked">Zárolt</button>
         </div>
-        <p class="helper-note">Koppints bármelyik tárgyra a státusz váltásához (Teljesített / Folyamatban / Hátralévő).</p>
+        <p class="helper-note">Koppints egy felvehető tárgyra a felvételhez, vagy egy folyamatban lévőre a lezáráshoz.</p>
         <div id="curriculum-container"></div>
       </section>
 
@@ -158,7 +158,7 @@
             <h2>Féléves tárgykövetelmények</h2>
             <span class="muted-text">Folyamatban lévő tárgyak</span>
           </div>
-          <p class="muted-text">Koppints egy tárgyra a követelmények (aláírási pont, megajánlott jegy, küszöb) és az elért pontok rögzítéséhez!</p>
+          <p class="muted-text">Koppints egy tárgyra a követelmények beállításához! Az elért pontot utólag, a ✎ ikonnal is beírhatod.</p>
           <div id="subject-requirements-list"></div>
         </div>
       </section>
@@ -167,7 +167,7 @@
       <section id="tab-coupons" class="tab-view">
         <div class="coupon-hero">
           <h2>Randi Kupon Tárca</h2>
-          <p>Minden sikeresen kipipált ZH, vizsga vagy teljesített tárgy után egy újabb közös élményt nyersz!</p>
+          <p>Minden megszerzett aláírás és teljesített tárgy után egy újabb közös élményt nyersz!</p>
           <div class="coupon-counter">
             <span>Beváltható kuponjaid:</span>
             <strong id="available-coupons-count">1 db</strong>
@@ -240,6 +240,20 @@
       <p>Szép munka volt! Nyertél egy újabb randi kupont:</p>
       <div class="won-coupon-box" id="won-coupon-title">Kávéházas randi</div>
       <button class="btn-primary" onclick="closeRewardModal()">Beteszem a tárcámba</button>
+    </div>
+  </div>
+
+  <!-- Tárgy lezárása 3 gombos ablak -->
+  <div id="subject-decision-modal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-emoji">📐🎓</div>
+      <h3 id="decision-subject-title">Tárgy lezárása</h3>
+      <p>Hogyan zárult ez a tárgy ebben a félévben?</p>
+      <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 14px;">
+        <button class="btn-primary" onclick="confirmSubjectDecision('passed')">Sikerült ✓ (Kupon + Teljesítve)</button>
+        <button class="btn-secondary" style="background: #fee2e2; color: #b91c1c;" onclick="confirmSubjectDecision('failed')">Nem sikerült ✕ (Vissza felvehetőbe)</button>
+        <button class="btn-outline" onclick="closeDecisionModal()">Mégse</button>
+      </div>
     </div>
   </div>
 

@@ -6,10 +6,11 @@ const LOVE_QUOTES = [
   "Hajrá ma is, Szerelmem! Tudom, hogy rengeteget dolgozol érte, nagyon büszke vagyok rád!",
   "Ne felejts el inni egy kis vizet két előadás között, Cukor!",
   "Méghogy nem megy? Te vagy a legokosabb leendő építőmérnök, Bucifej!",
-  "Ha sikeres lesz a következő számonkérés, egy újabb randi kupon landol a tárcádban, Szerelmem!",
+  "Ha megszerzed a következő aláírást vagy teljesítesz egy tárgyat, újabb randi kupon landol a tárcádban, Szerelmem!",
   "Minden egyes teljesített kredit egy újabb tégla a közös jövőnkben, Cukor!"
 ];
 
+// once: true -> egész életében maximum egyszer sorsolja ki az app
 const COUPON_POOL = [
   { title: "Közös bekuckózós filmest", desc: "Te választod a filmet, én hozom a nasit és a takarót." },
   { title: "Séf ajánlata – Ebéd nálam", desc: "Egy általad választott, frissen főzött kedvenc ebéd csak neked." },
@@ -24,12 +25,18 @@ const COUPON_POOL = [
   { title: "Társasjáték-maraton kettesben", desc: "Elővesszük a kedvenc társasainkat, készítek hozzá valami finom nasit, és indulhat a visszavágó." },
   { title: "Nostalgia Disney-est", desc: "Bekuckózunk a takaró alá, és újranézzük a gyerekkori kedvenc Disney-meséinket." },
   { title: "Állatkerti séta", desc: "Egy nyugodt délutáni séta az állatkertben, sok nevetéssel és közös felfedezéssel." },
-  { title: "Tropicarium kaland", desc: "Ráják, cápák és esőerdő – egy különleges délután a víz alatti világban." },
-  { title: "Gyertyafényes borozgatás", desc: "Két pohár finom bor, halk zene és egy hosszú, telefonmentes beszélgetős este." },
-  { title: "Közös színházi este", desc: "Kiöltözünk és megnézünk egy jó előadást, utána pedig megbeszéljük egy ital mellett." },
+  { title: "Tropicarium kaland", desc: "Ráják, cápák és esőerdő – egy különleges délután a víz alatti világban.", once: true },
+  { title: "Borozgatás kettesben", desc: "Két pohár finom bor, halk zene és egy hosszú, telefonmentes beszélgetős este." },
+  { title: "Színház", desc: "Kiöltözünk és megnézünk egy jó előadást, utána pedig megbeszéljük egy ital mellett." },
+  { title: "Mozi", desc: "Nagyvászon, friss popcorn és egy általad választott film kettesben." },
   { title: "Kreatív festős / kézműves délután", desc: "Együtt alkotunk valami maradandót, tehetségtől függetlenül, csak a közös élményért." },
   { title: "Cukrászda-teszt", desc: "Beülünk egy hangulatos cukrászdába, és megkóstoljuk a legszimpatikusabb sütiket." },
-  { title: "Szabadulószoba-kihívás", desc: "Összedugjuk a fejünket, és 60 perc alatt kijutunk együtt egy izgalmas pályáról." }
+  { title: "Szabadulószoba-kihívás", desc: "Összedugjuk a fejünket, és 60 perc alatt kijutunk együtt egy izgalmas pályáról." },
+  { title: "1 napos kirándulás: Eger", desc: "Egri vár, hangulatos belváros és egy közös egynapos kiruccanás.", once: true },
+  { title: "1 napos kirándulás: Sopron", desc: "Tűztorony, Lővérek és egy egész napos közös városnézés Sopronban.", once: true },
+  { title: "1 napos kirándulás: Szeged", desc: "Dóm tér, Tisza-part és egy napfényes kirándulás Szegeden.", once: true },
+  { title: "1 napos kirándulás: Keszthely", desc: "Festetics-kastély és balatoni séta egy közös egynapos kiruccanáson.", once: true },
+  { title: "1 napos kirándulás: Tihany", desc: "Bencés apátság, levendulás kilátás és balatoni panoráma kettesben.", once: true }
 ];
 
 // A BME ÉMK tárgygráf képernyőképei alapján 100%-osan pontosított tárgylista
@@ -138,10 +145,15 @@ const STORAGE_KEY = "bme_emk_pwa_state_v2";
 let state = loadState();
 let currentFilter = "all";
 let openReqSubjectIds = new Set();
+let pendingDecisionSubjectId = null;
 
 function loadState() {
   const raw = localStorage.getItem(STORAGE_KEY);
-  if (raw) return JSON.parse(raw);
+  if (raw) {
+    const parsed = JSON.parse(raw);
+    if (!parsed.couponHistory) parsed.couponHistory = { usedOnce: [], roundDrawn: [] };
+    return parsed;
+  }
 
   return {
     activeSemester: "2026/27/1",
@@ -152,6 +164,10 @@ function loadState() {
       }
     },
     subjects: INITIAL_SUBJECTS,
+    couponHistory: {
+      usedOnce: [],
+      roundDrawn: ["Kávéházas randi"]
+    },
     coupons: [
       {
         id: "welcome-coupon",
@@ -361,7 +377,7 @@ function renderGraph() {
         <span class="status-badge">${badgeText}</span>
       `;
       if (isInteractive) {
-        item.addEventListener("click", () => cycleSubjectStatus(s.id));
+        item.addEventListener("click", () => handleSubjectClick(s.id));
       }
       group.appendChild(item);
     });
@@ -370,7 +386,7 @@ function renderGraph() {
   }
 }
 
-function cycleSubjectStatus(id) {
+function handleSubjectClick(id) {
   const subj = state.subjects.find(s => s.id === id);
   if (!subj) return;
 
@@ -378,13 +394,38 @@ function cycleSubjectStatus(id) {
 
   if (subj.status === "remaining") {
     if (!isSubjectUnlocked(subj)) return;
-    subj.status = "inprogress";
-  } else if (subj.status === "inprogress") {
-    if (!confirm(`Sikeresen teljesítetted a(z) "${subj.name}" tárgyat? Ezzel lezárod a tárgyat és randi kupont kapsz! ❤️`)) {
+    if (!confirm(`Biztosan felveszed a(z) "${subj.name}" tárgyat a folyamatban lévő tárgyak közé?`)) {
       return;
     }
+    subj.status = "inprogress";
+    saveState();
+    renderAll();
+  } else if (subj.status === "inprogress") {
+    pendingDecisionSubjectId = id;
+    document.getElementById("decision-subject-title").textContent = subj.name;
+    document.getElementById("subject-decision-modal").classList.remove("hidden");
+  }
+}
+
+function closeDecisionModal() {
+  pendingDecisionSubjectId = null;
+  document.getElementById("subject-decision-modal").classList.add("hidden");
+}
+
+function confirmSubjectDecision(outcome) {
+  const subj = state.subjects.find(s => s.id === pendingDecisionSubjectId);
+  closeDecisionModal();
+  if (!subj) return;
+
+  if (outcome === "passed") {
     subj.status = "completed";
+    delete subj.req;
+    openReqSubjectIds.delete(subj.id);
     grantRandomCoupon(`Tárgy teljesítve: ${subj.name}`);
+  } else if (outcome === "failed") {
+    subj.status = "remaining";
+    delete subj.req;
+    openReqSubjectIds.delete(subj.id);
   }
 
   saveState();
@@ -558,22 +599,36 @@ function renderScheduleAndExams() {
     ].join("");
   }
 
+  // Hétfő - Péntek napi blokkok
   const ttList = document.getElementById("timetable-list");
+  const weekdays = ["Hétfő", "Kedd", "Szerda", "Csütörtök", "Péntek"];
 
-  if (cur.timetable.length === 0) {
-    ttList.innerHTML = `<p class="muted-text">Még nincs rögzített óra ebben a félévben.</p>`;
-  } else {
-    ttList.innerHTML = cur.timetable.map(c => `
-      <div class="list-row">
-        <div>
-          <strong>${c.day} • ${c.name}</strong>
-          <span>${c.start} – ${c.end} • ${c.room}</span>
-        </div>
-        <button class="btn-del" onclick="deleteClass('${c.id}')">✕</button>
+  ttList.innerHTML = weekdays.map(dayName => {
+    const dayClasses = cur.timetable
+      .filter(c => c.day === dayName)
+      .sort((a, b) => a.start.localeCompare(b.start));
+
+    const bodyHtml = dayClasses.length === 0
+      ? `<div class="rest-day-pill">Pihenőnap 💤</div>`
+      : dayClasses.map(c => `
+          <div class="list-row">
+            <div>
+              <strong>${c.name}</strong>
+              <span>${c.start} – ${c.end} • ${c.room}</span>
+            </div>
+            <button class="btn-del" onclick="deleteClass('${c.id}')">✕</button>
+          </div>
+        `).join("");
+
+    return `
+      <div class="day-block">
+        <div class="day-block-title">${dayName}</div>
+        ${bodyHtml}
       </div>
-    `).join("");
-  }
+    `;
+  }).join("");
 
+  // ZH-k, Vizsgák időrendben
   const exList = document.getElementById("exams-list");
   if (cur.exams.length === 0) {
     exList.innerHTML = `<p class="muted-text">Nincs felvett számonkérés.</p>`;
@@ -610,12 +665,12 @@ function deleteExam(id) {
   renderAll();
 }
 
+// Dátumos ZH/vizsga kipipálása (kupon nélkül, mert az aláírás és a tárgy lezárása ad kupont)
 function completeExam(id) {
   const cur = state.semesters[state.activeSemester];
   const exam = cur.exams.find(e => e.id === id);
   if (!exam || exam.passed) return;
   exam.passed = true;
-  grantRandomCoupon(`${exam.subject} (${exam.type})`);
   saveState();
   renderAll();
 }
@@ -643,9 +698,34 @@ function exportExamsToICS() {
   downloadBlob(new Blob([ics], { type: "text/calendar" }), "bme-zh-vizsgak.ics");
 }
 
-// === 6. RANDI KUPONOK ===
+// === 6. RANDI KUPONOK (ISMÉTLÉSMENTES KÖRSORSOLÁS + EGYSZERI PROGRAMOK) ===
 function grantRandomCoupon(sourceLabel) {
-  const pick = COUPON_POOL[Math.floor(Math.random() * COUPON_POOL.length)];
+  if (!state.couponHistory) {
+    state.couponHistory = { usedOnce: [], roundDrawn: [] };
+  }
+
+  const usedOnceSet = new Set(state.couponHistory.usedOnce || []);
+  const roundDrawnSet = new Set(state.couponHistory.roundDrawn || []);
+
+  // 1. Szűrjük ki a már felhasznált egyszeri kuponokat
+  const eligible = COUPON_POOL.filter(c => !(c.once && usedOnceSet.has(c.title)));
+
+  // 2. Keressük azokat, amelyek ebben a körben még nem szerepeltek
+  let candidates = eligible.filter(c => !roundDrawnSet.has(c.title));
+
+  // Ha minden körforgásos kupon sorra került, új kört indítunk
+  if (candidates.length === 0) {
+    state.couponHistory.roundDrawn = [];
+    candidates = eligible;
+  }
+
+  const pick = candidates[Math.floor(Math.random() * candidates.length)];
+
+  if (pick.once) {
+    state.couponHistory.usedOnce.push(pick.title);
+  }
+  state.couponHistory.roundDrawn.push(pick.title);
+
   state.coupons.unshift({
     id: "cp-" + Date.now(),
     title: pick.title,
@@ -653,6 +733,7 @@ function grantRandomCoupon(sourceLabel) {
     redeemed: false,
     wonAt: sourceLabel
   });
+
   document.getElementById("won-coupon-title").textContent = pick.title;
   document.getElementById("reward-modal").classList.remove("hidden");
 }
@@ -739,7 +820,8 @@ function getReqSummary(req) {
     return { text: "Nincs beállítva", done: false };
   }
   const entries = req.entries || [];
-  const totalEarned = entries.reduce((sum, e) => sum + Number(e.earned || 0), 0);
+  const scoredEntries = entries.filter(e => e.earned !== null && e.earned !== "" && !isNaN(Number(e.earned)));
+  const totalEarned = scoredEntries.reduce((sum, e) => sum + Number(e.earned), 0);
 
   if (req.type === "exam_sig") {
     const min = Number(req.minPts || 0);
@@ -764,28 +846,38 @@ function getReqSummary(req) {
     return { text: `${grade} • ${totalEarned} p`, done };
   }
 
-  if (req.type === "threshold") {
+  if (req.type === "threshold" || req.type === "threshold_exam") {
     const reqCount = Number(req.reqCount || 1);
     const minPct = Number(req.minPct || 50);
-    const passedCount = entries.filter(e => {
+    const passedCount = scoredEntries.filter(e => {
       const max = Number(e.max || 100);
-      return max > 0 && (Number(e.earned || 0) / max) * 100 >= minPct;
+      return max > 0 && (Number(e.earned) / max) * 100 >= minPct;
     }).length;
     const done = passedCount >= reqCount;
+    const labelPrefix = req.type === "threshold_exam" ? "Aláírás: " : "";
     return {
-      text: `${passedCount} / ${reqCount} db (≥${minPct}%) ${done ? "✓" : ""}`,
+      text: `${labelPrefix}${passedCount} / ${reqCount} db (≥${minPct}%) ${done ? "✓" : ""}`,
       done
     };
   }
 
   if (req.type === "simple") {
     return {
-      text: req.simpleDone ? "Teljesítve ✓" : (req.note ? req.note.slice(0, 22) : "Folyamatban"),
+      text: req.simpleDone ? "Aláírás megvan ✓" : (req.note ? req.note.slice(0, 22) : "Folyamatban"),
       done: !!req.simpleDone
     };
   }
 
   return { text: "Beállítás", done: false };
+}
+
+function checkAndRewardReqCompletion(subj) {
+  if (!subj || !subj.req) return;
+  const summary = getReqSummary(subj.req);
+  if (summary.done && !subj.req.rewarded) {
+    subj.req.rewarded = true;
+    grantRandomCoupon(`Aláírás / feltétel teljesítve: ${subj.name}`);
+  }
 }
 
 function renderSubjectRequirements() {
@@ -821,7 +913,7 @@ function renderSubjectRequirements() {
           <input type="number" value="${req.g5 || ""}" placeholder="5-ös" onchange="updateReqField('${s.id}', 'g5', this.value)">
         </div>
       `;
-    } else if (req.type === "threshold") {
+    } else if (req.type === "threshold" || req.type === "threshold_exam") {
       configFields = `
         <label class="muted-text">Hány db számonkérés kell és minimum hány %-tól?</label>
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
@@ -841,21 +933,27 @@ function renderSubjectRequirements() {
       `;
     }
 
-    const entriesSection = (req.type === "exam_sig" || req.type === "grade" || req.type === "threshold") ? `
+    const showEntries = ["exam_sig", "grade", "threshold", "threshold_exam"].includes(req.type);
+    const entriesSection = showEntries ? `
       <div style="margin-top:6px; display:flex; flex-direction:column; gap:5px;">
         ${entries.map((en, idx) => {
-          const pct = en.max > 0 ? Math.round((en.earned / en.max) * 100) : 0;
+          const hasScore = en.earned !== null && en.earned !== "" && !isNaN(Number(en.earned));
+          const pct = hasScore && en.max > 0 ? Math.round((Number(en.earned) / Number(en.max)) * 100) : 0;
+          const scoreLabel = hasScore ? `${en.earned} / ${en.max} p (${pct}%)` : `— / ${en.max} p (függőben)`;
           return `
             <div class="req-entry-row">
-              <span><strong>${en.name}</strong>: ${en.earned} / ${en.max} p (${pct}%)</span>
-              <button class="btn-del" onclick="deleteReqEntry('${s.id}', ${idx})">✕</button>
+              <span><strong>${en.name}</strong>: ${scoreLabel}</span>
+              <div class="req-entry-actions">
+                <button type="button" class="btn-edit" title="Pont beírása / pót-ZH javítás" onclick="editReqEntry('${s.id}', ${idx})">✎</button>
+                <button type="button" class="btn-del" onclick="deleteReqEntry('${s.id}', ${idx})">✕</button>
+              </div>
             </div>
           `;
         }).join("")}
       </div>
       <form class="req-mini-form" onsubmit="addReqEntry(event, '${s.id}')">
         <input type="text" name="ename" placeholder="1. ZH / HF" required>
-        <input type="number" name="eearned" placeholder="Elért p" step="0.5" required>
+        <input type="number" name="eearned" placeholder="Elért (opc.)" step="0.5">
         <input type="number" name="emax" placeholder="Max p" value="100" required>
         <button type="submit" class="btn-pass">+</button>
       </form>
@@ -871,8 +969,9 @@ function renderSubjectRequirements() {
           <select onchange="updateReqType('${s.id}', this.value)">
             <option value="none" ${req.type === "none" ? "selected" : ""}>Válassz követelmény típust...</option>
             <option value="exam_sig" ${req.type === "exam_sig" ? "selected" : ""}>Aláírásos vizsga (pontminimum)</option>
+            <option value="threshold_exam" ${req.type === "threshold_exam" ? "selected" : ""}>Küszöbös vizsga (aláírás pl. X db ≥ Y%)</option>
             <option value="grade" ${req.type === "grade" ? "selected" : ""}>Megajánlott / Gyakorlati jegy</option>
-            <option value="threshold" ${req.type === "threshold" ? "selected" : ""}>Küszöbös (pl. X db ZH ≥ Y%)</option>
+            <option value="threshold" ${req.type === "threshold" ? "selected" : ""}>Küszöbös gyakorlat / tárgy</option>
             <option value="simple" ${req.type === "simple" ? "selected" : ""}>Csak aláírás / Szabad jegyzet</option>
           </select>
           ${configFields}
@@ -888,6 +987,7 @@ function updateReqType(subjId, newType) {
   if (!s) return;
   if (!s.req) s.req = { entries: [] };
   s.req.type = newType;
+  checkAndRewardReqCompletion(s);
   saveState();
   renderSubjectRequirements();
 }
@@ -896,12 +996,8 @@ function updateReqField(subjId, field, value) {
   const s = state.subjects.find(x => x.id === subjId);
   if (!s) return;
   if (!s.req) s.req = { type: "none", entries: [] };
-  const wasDone = getReqSummary(s.req).done;
   s.req[field] = value;
-  const isDone = getReqSummary(s.req).done;
-  if (!wasDone && isDone) {
-    grantRandomCoupon(`Követelmény teljesítve: ${s.name}`);
-  }
+  checkAndRewardReqCompletion(s);
   saveState();
   renderSubjectRequirements();
 }
@@ -913,19 +1009,40 @@ function addReqEntry(event, subjId) {
   if (!s.req) s.req = { type: "exam_sig", entries: [] };
   if (!s.req.entries) s.req.entries = [];
 
-  const wasDone = getReqSummary(s.req).done;
   const form = event.target;
+  const rawEarned = form.eearned.value.trim();
   s.req.entries.push({
     name: form.ename.value.trim(),
-    earned: Number(form.eearned.value),
+    earned: rawEarned === "" ? null : Number(rawEarned),
     max: Number(form.emax.value)
   });
 
-  const isDone = getReqSummary(s.req).done;
-  if (!wasDone && isDone) {
-    grantRandomCoupon(`Követelmény teljesítve: ${s.name}`);
+  checkAndRewardReqCompletion(s);
+  saveState();
+  renderSubjectRequirements();
+}
+
+function editReqEntry(subjId, idx) {
+  const s = state.subjects.find(x => x.id === subjId);
+  if (!s || !s.req || !s.req.entries || !s.req.entries[idx]) return;
+  const entry = s.req.entries[idx];
+  const currentVal = entry.earned !== null && entry.earned !== "" ? entry.earned : "";
+  const input = prompt(`Add meg az elért pontszámot ehhez: ${entry.name} (max: ${entry.max} p)\n(Hagyd üresen, ha még nincs eredmény)`, currentVal);
+  if (input === null) return;
+
+  const trimmed = input.trim();
+  if (trimmed === "") {
+    entry.earned = null;
+  } else {
+    const num = Number(trimmed);
+    if (isNaN(num)) {
+      alert("Kérlek számot adj meg!");
+      return;
+    }
+    entry.earned = num;
   }
 
+  checkAndRewardReqCompletion(s);
   saveState();
   renderSubjectRequirements();
 }

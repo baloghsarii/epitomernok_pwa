@@ -661,6 +661,30 @@ select:focus, input:focus {
   border-radius: 13px;
   margin: 14px 0 18px;
 }
+/* === NAPI ÓRAREND BLOKKOK === */
+.day-block {
+  background: var(--bg-soft, #f8fafc);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+
+.day-block-title {
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #1e293b;
+  margin-bottom: 6px;
+}
+
+.rest-day-pill {
+  font-size: 0.85rem;
+  color: #64748b;
+  font-style: italic;
+  padding: 4px 0;
+}
+
+/* === FÉLÉVES TÁRGYKÖVETELMÉNYEK === */
 .req-card {
   background: var(--bg-soft, #f8fafc);
   border: 1px solid var(--border, #e2e8f0);
@@ -719,6 +743,23 @@ select:focus, input:focus {
   padding: 6px 10px;
   border-radius: 8px;
   font-size: 0.85rem;
+  gap: 6px;
+}
+
+.req-entry-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.btn-edit {
+  background: #f1f5f9;
+  color: #334155;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 7px;
+  font-size: 0.8rem;
+  cursor: pointer;
 }
 
 .req-mini-form {
