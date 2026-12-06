@@ -33,8 +33,6 @@ const COUPON_POOL = [
 ];
 
 // A BME ÉMK tárgygráf képernyőképei alapján 100%-osan pontosított tárgylista
-// prereqs: erős előfeltétel (completed kell)
-// parallelPrereqs: azonos félévben felvehető előfeltétel (inprogress vagy completed elég)
 const INITIAL_SUBJECTS = [
   // 1. félév (30 kr - mind teljesítve)
   { id: "geo1", sem: 1, name: "Geodézia I.", credits: 4, status: "completed", prereqs: [], parallelPrereqs: [] },
@@ -139,6 +137,7 @@ const STORAGE_KEY = "bme_emk_pwa_state_v2";
 
 let state = loadState();
 let currentFilter = "all";
+let openReqSubjectIds = new Set();
 
 function loadState() {
   const raw = localStorage.getItem(STORAGE_KEY);
@@ -578,6 +577,8 @@ function renderScheduleAndExams() {
       </div>
     `).join("");
   }
+
+  renderSubjectRequirements();
 }
 
 function deleteClass(id) {
@@ -706,4 +707,218 @@ function scheduleLocalReminders() {
       }, delay);
     }
   });
+}
+
+// === 8. FÉLÉVES TÁRGYKÖVETELMÉNYEK ÉS PONTSZÁMÍTÁS ===
+function toggleReqCard(subjId) {
+  if (openReqSubjectIds.has(subjId)) {
+    openReqSubjectIds.delete(subjId);
+  } else {
+    openReqSubjectIds.add(subjId);
+  }
+  renderSubjectRequirements();
+}
+
+function getReqSummary(req) {
+  if (!req || !req.type || req.type === "none") {
+    return { text: "Nincs beállítva", done: false };
+  }
+  const entries = req.entries || [];
+  const totalEarned = entries.reduce((sum, e) => sum + Number(e.earned || 0), 0);
+
+  if (req.type === "exam_sig") {
+    const min = Number(req.minPts || 0);
+    const done = min > 0 && totalEarned >= min;
+    return {
+      text: done ? `Aláírás megvan (${totalEarned}/${min} p) ✓` : `Aláírás: ${totalEarned} / ${min} p`,
+      done
+    };
+  }
+
+  if (req.type === "grade") {
+    const g2 = Number(req.g2 || 50);
+    const g3 = Number(req.g3 || 65);
+    const g4 = Number(req.g4 || 80);
+    const g5 = Number(req.g5 || 90);
+    let grade = "Elégtelen (1)";
+    let done = false;
+    if (totalEarned >= g5) { grade = "Jeles (5)"; done = true; }
+    else if (totalEarned >= g4) { grade = "Jó (4)"; done = true; }
+    else if (totalEarned >= g3) { grade = "Közepes (3)"; done = true; }
+    else if (totalEarned >= g2) { grade = "Elégséges (2)"; done = true; }
+    return { text: `${grade} • ${totalEarned} p`, done };
+  }
+
+  if (req.type === "threshold") {
+    const reqCount = Number(req.reqCount || 1);
+    const minPct = Number(req.minPct || 50);
+    const passedCount = entries.filter(e => {
+      const max = Number(e.max || 100);
+      return max > 0 && (Number(e.earned || 0) / max) * 100 >= minPct;
+    }).length;
+    const done = passedCount >= reqCount;
+    return {
+      text: `${passedCount} / ${reqCount} db (≥${minPct}%) ${done ? "✓" : ""}`,
+      done
+    };
+  }
+
+  if (req.type === "simple") {
+    return {
+      text: req.simpleDone ? "Teljesítve ✓" : (req.note ? req.note.slice(0, 22) : "Folyamatban"),
+      done: !!req.simpleDone
+    };
+  }
+
+  return { text: "Beállítás", done: false };
+}
+
+function renderSubjectRequirements() {
+  const container = document.getElementById("subject-requirements-list");
+  if (!container) return;
+
+  const inprog = state.subjects.filter(s => s.status === "inprogress");
+  if (inprog.length === 0) {
+    container.innerHTML = `<p class="muted-text">Jelenleg nincs folyamatban lévő tárgyad a Tárgygráfban.</p>`;
+    return;
+  }
+
+  container.innerHTML = inprog.map(s => {
+    const req = s.req || { type: "none", entries: [] };
+    const summary = getReqSummary(req);
+    const isOpen = openReqSubjectIds.has(s.id);
+    const entries = req.entries || [];
+
+    let configFields = "";
+    if (req.type === "exam_sig") {
+      configFields = `
+        <label class="muted-text">Minimum aláírási / vizsgára bocsátási pont:</label>
+        <input type="number" value="${req.minPts || ""}" placeholder="pl. 100"
+          onchange="updateReqField('${s.id}', 'minPts', this.value)">
+      `;
+    } else if (req.type === "grade") {
+      configFields = `
+        <label class="muted-text">Ponthatárok (2-es / 3-as / 4-es / 5-ös):</label>
+        <div class="req-grid-4">
+          <input type="number" value="${req.g2 || ""}" placeholder="2-es" onchange="updateReqField('${s.id}', 'g2', this.value)">
+          <input type="number" value="${req.g3 || ""}" placeholder="3-as" onchange="updateReqField('${s.id}', 'g3', this.value)">
+          <input type="number" value="${req.g4 || ""}" placeholder="4-es" onchange="updateReqField('${s.id}', 'g4', this.value)">
+          <input type="number" value="${req.g5 || ""}" placeholder="5-ös" onchange="updateReqField('${s.id}', 'g5', this.value)">
+        </div>
+      `;
+    } else if (req.type === "threshold") {
+      configFields = `
+        <label class="muted-text">Hány db számonkérés kell és minimum hány %-tól?</label>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+          <input type="number" value="${req.reqCount || ""}" placeholder="Darabszám (pl. 2)" onchange="updateReqField('${s.id}', 'reqCount', this.value)">
+          <input type="number" value="${req.minPct || ""}" placeholder="Min. % (pl. 60)" onchange="updateReqField('${s.id}', 'minPct', this.value)">
+        </div>
+      `;
+    } else if (req.type === "simple") {
+      configFields = `
+        <input type="text" value="${req.note || ""}" placeholder="Pl. Max 3 hiányzás + 1 beadandó"
+          onchange="updateReqField('${s.id}', 'note', this.value)">
+        <label style="display:flex; align-items:center; gap:8px; font-size:0.88rem; margin-top:4px;">
+          <input type="checkbox" style="width:auto;" ${req.simpleDone ? "checked" : ""}
+            onchange="updateReqField('${s.id}', 'simpleDone', this.checked)">
+          Aláírás / feltétel teljesítve
+        </label>
+      `;
+    }
+
+    const entriesSection = (req.type === "exam_sig" || req.type === "grade" || req.type === "threshold") ? `
+      <div style="margin-top:6px; display:flex; flex-direction:column; gap:5px;">
+        ${entries.map((en, idx) => {
+          const pct = en.max > 0 ? Math.round((en.earned / en.max) * 100) : 0;
+          return `
+            <div class="req-entry-row">
+              <span><strong>${en.name}</strong>: ${en.earned} / ${en.max} p (${pct}%)</span>
+              <button class="btn-del" onclick="deleteReqEntry('${s.id}', ${idx})">✕</button>
+            </div>
+          `;
+        }).join("")}
+      </div>
+      <form class="req-mini-form" onsubmit="addReqEntry(event, '${s.id}')">
+        <input type="text" name="ename" placeholder="1. ZH / HF" required>
+        <input type="number" name="eearned" placeholder="Elért p" step="0.5" required>
+        <input type="number" name="emax" placeholder="Max p" value="100" required>
+        <button type="submit" class="btn-pass">+</button>
+      </form>
+    ` : "";
+
+    return `
+      <div class="req-card">
+        <div class="req-card-header" onclick="toggleReqCard('${s.id}')">
+          <strong>${s.name}</strong>
+          <span class="req-badge ${summary.done ? "done" : ""}">${summary.text}</span>
+        </div>
+        <div class="req-body ${isOpen ? "" : "hidden"}">
+          <select onchange="updateReqType('${s.id}', this.value)">
+            <option value="none" ${req.type === "none" ? "selected" : ""}>Válassz követelmény típust...</option>
+            <option value="exam_sig" ${req.type === "exam_sig" ? "selected" : ""}>Aláírásos vizsga (pontminimum)</option>
+            <option value="grade" ${req.type === "grade" ? "selected" : ""}>Megajánlott / Gyakorlati jegy</option>
+            <option value="threshold" ${req.type === "threshold" ? "selected" : ""}>Küszöbös (pl. X db ZH ≥ Y%)</option>
+            <option value="simple" ${req.type === "simple" ? "selected" : ""}>Csak aláírás / Szabad jegyzet</option>
+          </select>
+          ${configFields}
+          ${entriesSection}
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function updateReqType(subjId, newType) {
+  const s = state.subjects.find(x => x.id === subjId);
+  if (!s) return;
+  if (!s.req) s.req = { entries: [] };
+  s.req.type = newType;
+  saveState();
+  renderSubjectRequirements();
+}
+
+function updateReqField(subjId, field, value) {
+  const s = state.subjects.find(x => x.id === subjId);
+  if (!s) return;
+  if (!s.req) s.req = { type: "none", entries: [] };
+  const wasDone = getReqSummary(s.req).done;
+  s.req[field] = value;
+  const isDone = getReqSummary(s.req).done;
+  if (!wasDone && isDone) {
+    grantRandomCoupon(`Követelmény teljesítve: ${s.name}`);
+  }
+  saveState();
+  renderSubjectRequirements();
+}
+
+function addReqEntry(event, subjId) {
+  event.preventDefault();
+  const s = state.subjects.find(x => x.id === subjId);
+  if (!s) return;
+  if (!s.req) s.req = { type: "exam_sig", entries: [] };
+  if (!s.req.entries) s.req.entries = [];
+
+  const wasDone = getReqSummary(s.req).done;
+  const form = event.target;
+  s.req.entries.push({
+    name: form.ename.value.trim(),
+    earned: Number(form.eearned.value),
+    max: Number(form.emax.value)
+  });
+
+  const isDone = getReqSummary(s.req).done;
+  if (!wasDone && isDone) {
+    grantRandomCoupon(`Követelmény teljesítve: ${s.name}`);
+  }
+
+  saveState();
+  renderSubjectRequirements();
+}
+
+function deleteReqEntry(subjId, idx) {
+  const s = state.subjects.find(x => x.id === subjId);
+  if (!s || !s.req || !s.req.entries) return;
+  s.req.entries.splice(idx, 1);
+  saveState();
+  renderSubjectRequirements();
 }
