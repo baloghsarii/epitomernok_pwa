@@ -324,12 +324,15 @@ function renderGraph() {
       const unlocked = isSubjectUnlocked(s);
       let visualClass = s.status;
       let badgeText = "Teljesítve ✓";
+      let isInteractive = false;
 
       if (s.status === "inprogress") {
         badgeText = "Folyamatban";
+        isInteractive = true;
       } else if (s.status === "remaining") {
         visualClass = unlocked ? "available" : "locked";
         badgeText = unlocked ? "Felvehető" : "Zárolt";
+        isInteractive = unlocked;
       }
 
       const strongNames = (s.prereqs || [])
@@ -346,6 +349,7 @@ function renderGraph() {
 
       const item = document.createElement("div");
       item.className = `subject-item ${visualClass}`;
+      item.style.cursor = isInteractive ? "pointer" : "default";
       item.innerHTML = `
         <div>
           <div class="subject-name">${s.name}</div>
@@ -353,7 +357,9 @@ function renderGraph() {
         </div>
         <span class="status-badge">${badgeText}</span>
       `;
-      item.addEventListener("click", () => cycleSubjectStatus(s.id));
+      if (isInteractive) {
+        item.addEventListener("click", () => cycleSubjectStatus(s.id));
+      }
       group.appendChild(item);
     });
 
@@ -365,14 +371,20 @@ function cycleSubjectStatus(id) {
   const subj = state.subjects.find(s => s.id === id);
   if (!subj) return;
 
+  // Teljesített vagy zárolt tárgy nem módosítható
+  if (subj.status === "completed") return;
+
   if (subj.status === "remaining") {
+    if (!isSubjectUnlocked(subj)) return;
     subj.status = "inprogress";
   } else if (subj.status === "inprogress") {
+    if (!confirm(`Sikeresen teljesítetted a(z) "${subj.name}" tárgyat? Ezzel lezárod a tárgyat és randi kupont kapsz! ❤️`)) {
+      return;
+    }
     subj.status = "completed";
     grantRandomCoupon(`Tárgy teljesítve: ${subj.name}`);
-  } else {
-    subj.status = "remaining";
   }
+
   saveState();
   renderAll();
 }
