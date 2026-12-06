@@ -259,7 +259,10 @@ function renderHeaderAndDashboard() {
   }
 
   const dashExams = document.getElementById("dashboard-exams");
-  const openExams = curSemData.exams.filter(e => !e.passed);
+  const openExams = curSemData.exams
+    .filter(e => !e.passed)
+    .sort((a, b) => new Date(a.datetime) - new Date(b.datetime));
+
   if (openExams.length === 0) {
     dashExams.innerHTML = `<p class="muted-text">Még nincs rögzített ZH vagy vizsga ebben a félévben.</p>`;
   } else {
@@ -371,7 +374,6 @@ function cycleSubjectStatus(id) {
   const subj = state.subjects.find(s => s.id === id);
   if (!subj) return;
 
-  // Teljesített vagy zárolt tárgy nem módosítható
   if (subj.status === "completed") return;
 
   if (subj.status === "remaining") {
@@ -576,7 +578,8 @@ function renderScheduleAndExams() {
   if (cur.exams.length === 0) {
     exList.innerHTML = `<p class="muted-text">Nincs felvett számonkérés.</p>`;
   } else {
-    exList.innerHTML = cur.exams.map(e => `
+    const sortedExams = [...cur.exams].sort((a, b) => new Date(a.datetime) - new Date(b.datetime));
+    exList.innerHTML = sortedExams.map(e => `
       <div class="list-row">
         <div>
           <strong>${e.subject} – ${e.type} ${e.passed ? "✅" : ""}</strong>

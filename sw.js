@@ -1,4 +1,4 @@
-const CACHE_NAME = "bme-emk-pwa-v9";
+const CACHE_NAME = "bme-emk-pwa-v10";
 const ASSETS = [
   "./",
   "./index.html",
