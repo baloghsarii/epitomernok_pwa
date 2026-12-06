@@ -665,7 +665,6 @@ function deleteExam(id) {
   renderAll();
 }
 
-// Dátumos ZH/vizsga kipipálása (kupon nélkül, mert az aláírás és a tárgy lezárása ad kupont)
 function completeExam(id) {
   const cur = state.semesters[state.activeSemester];
   const exam = cur.exams.find(e => e.id === id);
@@ -707,13 +706,9 @@ function grantRandomCoupon(sourceLabel) {
   const usedOnceSet = new Set(state.couponHistory.usedOnce || []);
   const roundDrawnSet = new Set(state.couponHistory.roundDrawn || []);
 
-  // 1. Szűrjük ki a már felhasznált egyszeri kuponokat
   const eligible = COUPON_POOL.filter(c => !(c.once && usedOnceSet.has(c.title)));
-
-  // 2. Keressük azokat, amelyek ebben a körben még nem szerepeltek
   let candidates = eligible.filter(c => !roundDrawnSet.has(c.title));
 
-  // Ha minden körforgásos kupon sorra került, új kört indítunk
   if (candidates.length === 0) {
     state.couponHistory.roundDrawn = [];
     candidates = eligible;
@@ -815,6 +810,39 @@ function toggleReqCard(subjId) {
   renderSubjectRequirements();
 }
 
+function isSignatureMet(req) {
+  if (!req || !req.type) return false;
+  const entries = req.entries || [];
+  const scoredEntries = entries.filter(e => e.earned !== null && e.earned !== "" && !isNaN(Number(e.earned)));
+  const totalEarned = scoredEntries.reduce((sum, e) => sum + Number(e.earned), 0);
+
+  if (req.type === "exam_sig") {
+    const min = Number(req.minPts || 0);
+    return min > 0 && totalEarned >= min;
+  }
+  if (req.type === "threshold_exam") {
+    const reqCount = Number(req.reqCount || 1);
+    const minPct = Number(req.minPct || 50);
+    const passedCount = scoredEntries.filter(e => {
+      const max = Number(e.max || 100);
+      return max > 0 && (Number(e.earned) / max) * 100 >= minPct;
+    }).length;
+    return passedCount >= reqCount;
+  }
+  return false;
+}
+
+function isExamPassed(req) {
+  if (!req || !req.exam) return false;
+  const ex = req.exam;
+  const hasEarned = ex.earned !== null && ex.earned !== "" && !isNaN(Number(ex.earned));
+  const max = Number(ex.max || 0);
+  const minPct = Number(ex.minPct || 0);
+  if (!hasEarned || max <= 0) return false;
+  const pct = (Number(ex.earned) / max) * 100;
+  return pct >= minPct;
+}
+
 function getReqSummary(req) {
   if (!req || !req.type || req.type === "none") {
     return { text: "Nincs beállítva", done: false };
@@ -825,10 +853,32 @@ function getReqSummary(req) {
 
   if (req.type === "exam_sig") {
     const min = Number(req.minPts || 0);
-    const done = min > 0 && totalEarned >= min;
+    const sigDone = min > 0 && totalEarned >= min;
+    if (sigDone && isExamPassed(req)) {
+      const pct = Math.round((Number(req.exam.earned) / Number(req.exam.max)) * 100);
+      return { text: `Vizsga sikeres (${pct}%) ✓`, done: true };
+    }
     return {
-      text: done ? `Aláírás megvan (${totalEarned}/${min} p) ✓` : `Aláírás: ${totalEarned} / ${min} p`,
-      done
+      text: sigDone ? `Aláírás megvan (${totalEarned}/${min} p) ✓` : `Aláírás: ${totalEarned} / ${min} p`,
+      done: sigDone
+    };
+  }
+
+  if (req.type === "threshold_exam") {
+    const reqCount = Number(req.reqCount || 1);
+    const minPct = Number(req.minPct || 50);
+    const passedCount = scoredEntries.filter(e => {
+      const max = Number(e.max || 100);
+      return max > 0 && (Number(e.earned) / max) * 100 >= minPct;
+    }).length;
+    const sigDone = passedCount >= reqCount;
+    if (sigDone && isExamPassed(req)) {
+      const pct = Math.round((Number(req.exam.earned) / Number(req.exam.max)) * 100);
+      return { text: `Vizsga sikeres (${pct}%) ✓`, done: true };
+    }
+    return {
+      text: `Aláírás: ${passedCount} / ${reqCount} db (≥${minPct}%) ${sigDone ? "✓" : ""}`,
+      done: sigDone
     };
   }
 
@@ -846,7 +896,7 @@ function getReqSummary(req) {
     return { text: `${grade} • ${totalEarned} p`, done };
   }
 
-  if (req.type === "threshold" || req.type === "threshold_exam") {
+  if (req.type === "threshold") {
     const reqCount = Number(req.reqCount || 1);
     const minPct = Number(req.minPct || 50);
     const passedCount = scoredEntries.filter(e => {
@@ -854,9 +904,8 @@ function getReqSummary(req) {
       return max > 0 && (Number(e.earned) / max) * 100 >= minPct;
     }).length;
     const done = passedCount >= reqCount;
-    const labelPrefix = req.type === "threshold_exam" ? "Aláírás: " : "";
     return {
-      text: `${labelPrefix}${passedCount} / ${reqCount} db (≥${minPct}%) ${done ? "✓" : ""}`,
+      text: `${passedCount} / ${reqCount} db (≥${minPct}%) ${done ? "✓" : ""}`,
       done
     };
   }
@@ -959,6 +1008,39 @@ function renderSubjectRequirements() {
       </form>
     ` : "";
 
+    // Ha vizsgás tárgy és megvan az aláírás -> felugrik a Vizsga alblokk
+    const showExamBlock = (req.type === "exam_sig" || req.type === "threshold_exam") && isSignatureMet(req);
+    const ex = req.exam || { max: 100, minPct: 50, earned: null };
+    const hasExEarned = ex.earned !== null && ex.earned !== "" && !isNaN(Number(ex.earned));
+    const exPct = hasExEarned && Number(ex.max) > 0 ? Math.round((Number(ex.earned) / Number(ex.max)) * 100) : null;
+    const exPassed = isExamPassed(req);
+
+    const examBlockSection = showExamBlock ? `
+      <div style="margin-top:8px; padding-top:10px; border-top:1px dashed #cbd5e1; display:flex; flex-direction:column; gap:6px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="font-size:0.9rem;">🎓 Vizsga</strong>
+          ${hasExEarned ? `<span class="req-badge ${exPassed ? "done" : ""}">${exPct}% ${exPassed ? "✓ Sikeres" : "✕ Nem érte el"}</span>` : ""}
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
+          <div>
+            <small class="muted-text">Max pont</small>
+            <input type="number" value="${ex.max ?? ""}" placeholder="100"
+              onchange="updateExamField('${s.id}', 'max', this.value)">
+          </div>
+          <div>
+            <small class="muted-text">Min. %</small>
+            <input type="number" value="${ex.minPct ?? ""}" placeholder="50"
+              onchange="updateExamField('${s.id}', 'minPct', this.value)">
+          </div>
+          <div>
+            <small class="muted-text">Elért pont</small>
+            <input type="number" step="0.5" value="${ex.earned ?? ""}" placeholder="—"
+              onchange="updateExamField('${s.id}', 'earned', this.value)">
+          </div>
+        </div>
+      </div>
+    ` : "";
+
     return `
       <div class="req-card">
         <div class="req-card-header" onclick="toggleReqCard('${s.id}')">
@@ -976,6 +1058,7 @@ function renderSubjectRequirements() {
           </select>
           ${configFields}
           ${entriesSection}
+          ${examBlockSection}
         </div>
       </div>
     `;
@@ -998,6 +1081,17 @@ function updateReqField(subjId, field, value) {
   if (!s.req) s.req = { type: "none", entries: [] };
   s.req[field] = value;
   checkAndRewardReqCompletion(s);
+  saveState();
+  renderSubjectRequirements();
+}
+
+function updateExamField(subjId, field, value) {
+  const s = state.subjects.find(x => x.id === subjId);
+  if (!s) return;
+  if (!s.req) s.req = { type: "exam_sig", entries: [] };
+  if (!s.req.exam) s.req.exam = { max: 100, minPct: 50, earned: null };
+  const trimmed = String(value).trim();
+  s.req.exam[field] = trimmed === "" ? null : Number(trimmed);
   saveState();
   renderSubjectRequirements();
 }
