@@ -228,7 +228,7 @@ function renderHeaderAndDashboard() {
   const curSemData = state.semesters[state.activeSemester];
   const dayOrder = { "Hétfő": 1, "Kedd": 2, "Szerda": 3, "Csütörtök": 4, "Péntek": 5, "Szombat": 6, "Vasárnap": 7 };
   const now = new Date();
-  const currentDayNum = now.getDay() === 0 ? 7 : now.getDay(); // Hétfő = 1 ... Vasárnap = 7
+  const currentDayNum = now.getDay() === 0 ? 7 : now.getDay();
   const currentMinutes = now.getHours() * 60 + now.getMinutes();
 
   const sortedClasses = [...curSemData.timetable].sort((a, b) => {
@@ -237,7 +237,6 @@ function renderHeaderAndDashboard() {
     return a.start.localeCompare(b.start);
   });
 
-  // Megkeresi az első olyan órát, ami a héten még hátravan (mai napon későbbi, vagy későbbi napon van)
   let nextClass = sortedClasses.find(c => {
     const cDay = dayOrder[c.day] || 8;
     const [h, m] = c.start.split(":").map(Number);
@@ -245,7 +244,6 @@ function renderHeaderAndDashboard() {
     return cDay > currentDayNum || (cDay === currentDayNum && cStartMinutes > currentMinutes);
   });
 
-  // Ha ezen a héten már minden óra lement (pl. péntek délután vagy hétvége), a jövő hét első óráját mutatja
   if (!nextClass && sortedClasses.length > 0) {
     nextClass = sortedClasses[0];
   }
@@ -440,11 +438,33 @@ function setupForms() {
     renderAll();
   });
 
+  document.getElementById("exam-subject").addEventListener("change", e => {
+    const customInput = document.getElementById("exam-subject-custom");
+    if (!customInput) return;
+    if (e.target.value === "__custom__") {
+      customInput.classList.remove("hidden");
+      customInput.required = true;
+      customInput.focus();
+    } else {
+      customInput.classList.add("hidden");
+      customInput.required = false;
+      customInput.value = "";
+    }
+  });
+
   document.getElementById("exam-form").addEventListener("submit", e => {
     e.preventDefault();
+    const selectedVal = document.getElementById("exam-subject").value;
+    const customInput = document.getElementById("exam-subject-custom");
+    const subjectName = selectedVal === "__custom__" && customInput
+      ? customInput.value.trim()
+      : selectedVal;
+
+    if (!subjectName) return;
+
     state.semesters[state.activeSemester].exams.push({
       id: "ex-" + Date.now(),
-      subject: document.getElementById("exam-subject").value.trim(),
+      subject: subjectName,
       type: document.getElementById("exam-type").value,
       maxPts: document.getElementById("exam-max-pts").value,
       datetime: document.getElementById("exam-datetime").value,
@@ -452,6 +472,7 @@ function setupForms() {
       passed: false
     });
     e.target.reset();
+    if (customInput) customInput.classList.add("hidden");
     saveState();
     renderAll();
     scheduleLocalReminders();
@@ -513,6 +534,17 @@ function parseNeptunICS(icsText) {
 
 function renderScheduleAndExams() {
   const cur = state.semesters[state.activeSemester];
+
+  const subjectSelect = document.getElementById("exam-subject");
+  if (subjectSelect && subjectSelect.tagName === "SELECT") {
+    const inprogSubjects = state.subjects.filter(s => s.status === "inprogress");
+    subjectSelect.innerHTML = [
+      `<option value="" disabled selected>Válassz folyamatban lévő tárgyat...</option>`,
+      ...inprogSubjects.map(s => `<option value="${s.name}">${s.name}</option>`),
+      `<option value="__custom__">+ Egyéb tárgy beírása...</option>`
+    ].join("");
+  }
+
   const ttList = document.getElementById("timetable-list");
 
   if (cur.timetable.length === 0) {

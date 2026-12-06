@@ -133,7 +133,8 @@
             <button class="text-btn" id="export-exams-ics">📅 iPhone Naptárba</button>
           </div>
           <form id="exam-form" class="inline-form">
-            <input type="text" id="exam-subject" placeholder="Tárgy (pl. Építőanyagok II.)" required />
+            <select id="exam-subject" required></select>
+            <input type="text" id="exam-subject-custom" class="hidden" placeholder="Tárgy neve (ha nincs a listában)">
             <div class="form-row-2">
               <select id="exam-type">
                 <option value="ZH">ZH</option>
